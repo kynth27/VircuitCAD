@@ -1,13 +1,13 @@
 import { Stage, Layer, Group, Rect, Line, Circle, Text } from "react-konva";
-import { useRef, useEffect, useCallback, useMemo } from "react";
+import { useRef, useEffect, useCallback, useMemo, useState } from "react";
 import { useCircuitStore } from "../store/circuitStore.js";
 import { useViewportStore } from "../store/viewportStore.js";
 import { useInteractionStore } from "../store/interactionStore.js";
 import { useSimStore } from "../store/simStore.js";
 import { useThemeStore } from "../store/themeStore.js";
 import { definitionOf, allDefinitions } from "../parts/definitions.js";
-import { pinWorldPosition, effectivePin, findPinNear } from "./geometry.js";
-import { pinLabelBoxes } from "./pinLabels.js";
+import { pinWorldPosition, effectivePin, findPinNear, findPartAtPoint } from "./geometry.js";
+import { pinLabelBoxes, pinLabelsOverlap } from "./pinLabels.js";
 import { PART_DRAG_MIME } from "./dnd.js";
 import { snapPoint, refsEqual } from "./geometry.js";
 import { NoteNode } from "./NoteNode.tsx";
@@ -88,6 +88,8 @@ export function CircuitCanvas() {
   const { ledBrightness, motorSpeed, failedParts, lcdDisplays } = useSimStore();
   const { theme } = useThemeStore();
   const dark = theme !== "light";
+  /* VC-PIN-LABELS-V2 zoom threshold 50% hover */
+  const [hoveredPartId, setHoveredPartId] = useState<string | null>(null);
 
   // Update canvas size
   useEffect(() => {
@@ -136,6 +138,30 @@ export function CircuitCanvas() {
     const worldY = (pointer.y - viewport.offsetY) / viewport.scale;
     addPart(type, { x: worldX, y: worldY });
   }, [viewport]);
+
+  /* VC-PIN-LABELS-V2 zoom threshold 50% hover */
+  /**
+   * Tracks the part under the cursor so its pin labels can be revealed on
+   * hover. Parts are painted onto a custom canvas, so the hit test is done
+   * against the part bounds rather than a Konva shape.
+   */
+  const handleMouseMove = useCallback(
+    (event: any) => {
+      const stage = stageRef.current;
+      if (!stage) return;
+      const pointer = stage.getPointerPosition();
+      if (!pointer) return;
+      const worldX = (pointer.x - viewport.offsetX) / viewport.scale;
+      const worldY = (pointer.y - viewport.offsetY) / viewport.scale;
+      const hit = findPartAtPoint(document.parts, { x: worldX, y: worldY });
+      setHoveredPartId((current) => (current === (hit?.id ?? null) ? current : (hit?.id ?? null)));
+    },
+    [document.parts, viewport],
+  );
+
+  const handleMouseLeave = useCallback(() => {
+    setHoveredPartId((current) => (current === null ? current : null));
+  }, []);
 
   // Handle keyboard shortcuts
   useEffect(() => {
@@ -429,7 +455,12 @@ export function CircuitCanvas() {
         key: "labels",
         zIndex: CIRCUIT_LAYER_SPEC.labels,
         children: document.parts.map((part) => (
-          <PinLabels key={part.id} part={part} scale={viewport.scale} />
+          <PinLabels
+            key={part.id}
+            part={part}
+            scale={viewport.scale}
+            active={hoveredPartId === part.id}
+          />
         )),
       });
     }
@@ -502,6 +533,7 @@ export function CircuitCanvas() {
     dark,
     dragWireWaypoints,
     setWireEndpoint,
+    hoveredPartId,
   ]);
 
   return (
@@ -520,6 +552,8 @@ export function CircuitCanvas() {
         scaleY={viewport.scale}
         x={viewport.offsetX}
         y={viewport.offsetY}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
       >
         {layers.map((layer) => (
           <Layer key={layer.key}>
@@ -538,9 +572,13 @@ function WireGlow({ wire, scale, parts, selected, brightness }: any) {
 }
 
 // Pin labels component
-function PinLabels({ part, scale }: { part: any; scale: number }) {
+function PinLabels({ part, scale, active }: { part: any; scale: number; active: boolean }) {
   const boxes = pinLabelBoxes(part, scale);
   if (boxes.length === 0) return null;
+  const overlapping = pinLabelsOverlap(boxes.map((entry) => entry.box));
+  /* VC-PIN-LABELS-V2 zoom threshold 50% hover */
+  const showLabels = !overlapping && (active || scale <= 0.5);
+  if (!showLabels) return null;
   return (
     <Group>
       {boxes.map((box) => (

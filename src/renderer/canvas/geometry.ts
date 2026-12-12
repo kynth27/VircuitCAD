@@ -67,6 +67,27 @@ export function pinWorldPosition(part: Part, pinId: string): Point {
   return effective.position;
 }
 
+/**
+ * Finds the topmost part whose bounding box contains the world point.
+ * Used for hover tracking, so pin labels can appear on the part under the
+ * cursor even though parts are painted onto a custom canvas.
+ */
+export function findPartAtPoint(parts: Part[], point: Point): Part | null {
+  for (let index = parts.length - 1; index >= 0; index -= 1) {
+    const part = parts[index];
+    const { width, height } = definitionOf(part.type).size;
+    if (
+      point.x >= part.position.x &&
+      point.x <= part.position.x + width &&
+      point.y >= part.position.y &&
+      point.y <= part.position.y + height
+    ) {
+      return part;
+    }
+  }
+  return null;
+}
+
 /** Finds the closest pin within radius. */
 export function findPinNear(parts: Part[], point: Point, radius: number): {
   ref: PinRef;

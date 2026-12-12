@@ -52,7 +52,8 @@ function overlaps(a: { x: number; y: number; width: number; height: number }, b:
   );
 }
 
-function pinLabelsOverlap(boxes: Array<{ x: number; y: number; width: number; height: number } | undefined>): boolean {
+/** True when any two label boxes collide, in which case the whole set is hidden. */
+export function pinLabelsOverlap(boxes: Array<{ x: number; y: number; width: number; height: number } | undefined>): boolean {
   const list = [...boxes];
   for (let a = 0; a < list.length; a += 1)
     for (let b = a + 1; b < list.length; b += 1) {
