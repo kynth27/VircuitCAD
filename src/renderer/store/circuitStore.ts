@@ -567,3 +567,185 @@ if (typeof window !== "undefined") {
     }));
   };
 }
+
+/** Pin key: "partId:pinId". */
+export function pinKey(ref: { partId: string; pinId: string }): string {
+  return `${ref.partId}:${ref.pinId}`;
+}
+
+/** Reference designator prefixes per part type. */
+const PREFIX: Record<string, string> = {
+  "arduino-uno": "U",
+  "raspberry-pi": "U",
+  breadboard: "BB",
+  "jumper-wire": "W",
+  led: "D",
+  resistor: "R",
+  "push-button": "SW",
+  potentiometer: "RV",
+  buzzer: "BZ",
+  capacitor: "C",
+  diode: "D",
+  inductor: "L",
+  "slide-switch": "SW",
+  ldr: "LDR",
+  "rgb-led": "D",
+  "rgb-led-4": "D",
+  "seven-segment": "DS",
+  "dc-motor": "M",
+  "battery-aa": "BT",
+  "battery-9v": "BT",
+  "power-supply": "PS",
+  "electrolytic-capacitor": "C",
+  "zener-diode": "D",
+  "light-bulb": "LP",
+  "vibration-motor": "M",
+  "gear-motor": "M",
+  thermistor: "TH",
+  "flex-sensor": "FS",
+  "force-sensor": "FSR",
+  photodiode: "PD",
+  phototransistor: "PT",
+  "tilt-sensor": "TS",
+  "soil-moisture": "MS",
+  "gas-sensor": "GS",
+  tmp36: "U",
+  "coin-cell": "BT",
+  "solar-cell": "SC",
+  "potato-battery": "BT",
+  "dip-switch-4": "SW",
+  "dip-switch-6": "SW",
+  lm7805: "U",
+  ld1117v33: "U",
+  "ir-receiver": "IR",
+  "ultrasonic-3pin": "US",
+  "ultrasonic-hcsr04": "US",
+  "pir-sensor": "PIR",
+  "keypad-4x4": "KP",
+  "neopixel-strip": "DS",
+  "neopixel-ring": "DS",
+  "ir-remote": "IR",
+  "encoder-motor": "M",
+  servo: "M",
+  "lcd-16x2": "DS",
+  "lcd-16x2-i2c": "DS",
+  "seven-segment-clock": "DS",
+};
+
+/** Reference designators for all parts in a document. */
+export function referenceDesignators(document: { parts: Array<{ id: string; type: string }> }): Map<string, string> {
+  const counts = new Map<string, number>();
+  const designators = new Map<string, string>();
+  for (const part of document.parts) {
+    const prefix = PREFIX[part.type] ?? "?";
+    const next = (counts.get(prefix) ?? 0) + 1;
+    counts.set(prefix, next);
+    designators.set(part.id, `${prefix}${next}`);
+  }
+  return designators;
+}
+
+/** Human-readable part value for schematic labels. */
+export function partValue(part: { type: string; props: Record<string, unknown> }): string {
+  switch (part.type) {
+    case "resistor":
+    case "potentiometer":
+      return `${Number(part.props.resistanceOhms ?? 0)} Ω`;
+    case "capacitor":
+    case "electrolytic-capacitor":
+      return `${Number(part.props.capacitanceMicroFarads ?? 0)} µF`;
+    case "inductor":
+      return `${Number(part.props.inductanceMilliHenries ?? 0)} mH`;
+    case "led":
+      return String(part.props.color ?? "LED").toUpperCase();
+    case "rgb-led":
+    case "rgb-led-4":
+      return "RGB";
+    case "zener-diode":
+      return `${Number(part.props.zenerVoltage ?? 0)} V`;
+    case "light-bulb":
+      return `${Number(part.props.ratedVolts ?? 0)} V`;
+    case "coin-cell":
+      return "3 V";
+    default:
+      return part.type;
+  }
+}
+
+/** Build a netlist from a circuit document. */
+export function buildNetlist(document: {
+  parts: Array<{ id: string; type: string }>;
+  wires: Array<{ from: { partId: string; pinId: string }; to: { partId: string; pinId: string } }>;
+}): {
+  netCount: number;
+  netIdOf: (pin: { partId: string; pinId: string }) => number | undefined;
+  areConnected: (a: { partId: string; pinId: string }, b: { partId: string; pinId: string }) => boolean;
+} {
+  const parent = new Map<string, string>();
+  for (const part of document.parts)
+    for (const partPin of definitionOf(part.type).pins) {
+      const key = pinKey({ partId: part.id, pinId: partPin.id });
+      parent.set(key, key);
+    }
+
+  function find(key: string): string {
+    let root = key;
+    while (parent.get(root) !== root) root = parent.get(root) ?? root;
+    let current = key;
+    while (current !== root) {
+      const next = parent.get(current) ?? root;
+      parent.set(current, root);
+      current = next;
+    }
+    return root;
+  }
+
+  function union(a: string, b: string): void {
+    const rootA = find(a);
+    const rootB = find(b);
+    if (rootA !== rootB) parent.set(rootB, rootA);
+  }
+
+  for (const part of document.parts) {
+    const internalNets = (definitionOf(part.type) as any).internalNets;
+    if (internalNets === void 0) continue;
+    for (const group of internalNets) {
+      const [first, ...rest] = group;
+      if (first === void 0) continue;
+      const firstKey = pinKey({ partId: part.id, pinId: first });
+      if (!parent.has(firstKey)) continue;
+      for (const other of rest) {
+        const otherKey = pinKey({ partId: part.id, pinId: other });
+        if (parent.has(otherKey)) union(parent, firstKey, otherKey);
+      }
+    }
+  }
+
+  for (const wire of document.wires) {
+    const fromKey = pinKey(wire.from);
+    const toKey = pinKey(wire.to);
+    if (parent.has(fromKey) && parent.has(toKey)) union(fromKey, toKey);
+  }
+
+  const netIdByRoot = new Map<string, number>();
+  const netIdByPin = new Map<string, number>();
+  for (const key of parent.keys()) {
+    const root = find(key);
+    let netId = netIdByRoot.get(root);
+    if (netId === void 0) {
+      netId = netIdByRoot.size;
+      netIdByRoot.set(root, netId);
+    }
+    netIdByPin.set(key, netId);
+  }
+
+  return {
+    netCount: netIdByRoot.size,
+    netIdOf: (pin) => netIdByPin.get(pinKey(pin)),
+    areConnected: (a, b) => {
+      const netA = netIdByPin.get(pinKey(a));
+      const netB = netIdByPin.get(pinKey(b));
+      return netA !== void 0 && netA === netB;
+    },
+  };
+}

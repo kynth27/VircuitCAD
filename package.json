@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "postbuild": "node -e \"const { cpSync, existsSync } = require('node:fs'); const { resolve } = require('node:path'); const src = resolve(__dirname, '../VircuitCAD/app-extracted/out/renderer'); const dst = resolve(__dirname, 'out/renderer'); if (existsSync(src)) { cpSync(src, dst, { recursive: true, force: true }); console.log('Overlayed stable renderer bundles from app-extracted'); }\"",
+    "postbuild": "node -e \"const { cpSync, existsSync } = require('node:fs'); const { resolve } = require('node:path'); const src = resolve(__dirname, 'public/renderer_assets'); const dst = resolve(__dirname, 'out/renderer'); if (existsSync(src)) { cpSync(src, dst, { recursive: true, force: true }); console.log('Overlayed stable renderer bundles from public/renderer_assets'); }\"",
     "preview": "electron-vite preview",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",

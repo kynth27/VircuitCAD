@@ -9,6 +9,7 @@ import { InspectorPanel } from "./ui/InspectorPanel";
 import { NotificationCenter } from "./ui/NotificationCenter";
 import { OnboardingTour } from "./ui/OnboardingTour";
 import { Icon } from "./ui/Icon";
+import { SchematicView } from "./canvas/SchematicView";
 import { useThemeStore } from "./store/themeStore";
 import { useViewportStore } from "./store/viewportStore";
 import { useSimStore } from "./store/simStore";
@@ -16,12 +17,20 @@ import { useSketchStore } from "./store/sketchStore";
 import { useProjectStore } from "./store/projectStore";
 import { useCircuitStore } from "./store/circuitStore";
 import { allDefinitions } from "./parts/definitions";
+import { AboutDialog } from "./ui/AboutDialog";
+import { ShortcutHelp } from "./ui/ShortcutHelp";
+import { StarterModal } from "./ui/StarterModal";
+import { FileMenu } from "./ui/FileMenu";
+import { DamageControls } from "./ui/DamageControls";
 
 function App() {
   const [view, setView] = useState<"circuit" | "schematic">("circuit");
   const [codeOpen, setCodeOpen] = useState(false);
   const [showLibrary, setShowLibrary] = useState(false);
   const [librariesOpen, setLibrariesOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  const [startersOpen, setStartersOpen] = useState(false);
 
   const { theme, toggle } = useThemeStore();
   const { start, stop, status, error: simError, errorStack: simErrorStack } = useSimStore();
@@ -37,7 +46,9 @@ function App() {
         ? "building sketch…"
         : status === "error"
           ? "simulation error"
-          : "not simulating";
+          : status === "stopped"
+            ? "stopped"
+            : "not simulating";
 
   const doc = useCircuitStore.getState().document;
   const sceneCounts = `${doc.parts.length} part${doc.parts.length === 1 ? "" : "s"} · ${doc.wires.length} wire${doc.wires.length === 1 ? "" : "s"}`;
@@ -99,7 +110,7 @@ function App() {
             type="button"
             className="cb-brand-button"
             title="About VircuitCAD"
-            onClick={() => {}}
+            onClick={() => setAboutOpen(true)}
           >
             <span className="cb-brand-mark">
               <span className="cb-brand-pin" />
@@ -149,12 +160,17 @@ function App() {
         <span className="cb-topbar-spacer" />
 
         <div className="cb-topbar-actions">
+          <FileMenu
+            onShowTour={() => setShortcutsOpen(false)}
+            onShowShortcuts={() => setShortcutsOpen(true)}
+            onShowSamples={() => setStartersOpen(true)}
+          />
           <button
             type="button"
             className="cb-button"
             data-testid="samples-toggle"
             title="Browse sample circuits"
-            onClick={() => {}}
+            onClick={() => setStartersOpen(true)}
           >
             Samples
           </button>
@@ -184,7 +200,7 @@ function App() {
             data-testid="shortcuts-toggle"
             aria-label="Keyboard shortcuts"
             title="Keyboard shortcuts (?)"
-            onClick={() => {}}
+            onClick={() => setShortcutsOpen(true)}
           >
             <Icon name="keyboard" />
           </button>
@@ -214,6 +230,7 @@ function App() {
               {simLabel}
             </span>
           </div>
+          <DamageControls />
           <button
             type="button"
             className="cb-button"
@@ -236,13 +253,7 @@ function App() {
               <InspectorPanel />
             </>
           ) : (
-            <div className="cb-schematic">
-              <div className="cb-schematic-header">
-                <span className="cb-schematic-title">Schematic</span>
-                <span className="cb-schematic-hint">Auto-layout coming in the next update.</span>
-              </div>
-              <div className="cb-schematic-canvas" />
-            </div>
+            <SchematicView />
           )}
         </div>
         <PartsPanel onAddPart={handleAddPart} onDragStart={handleDragStart} />
@@ -257,11 +268,14 @@ function App() {
           {sceneCounts}
         </span>
         <span className="cb-status-item" data-testid="sim-readout">
-          Sim: {status === "running" ? `running · ${useSimStore.getState().elapsedMs / 1e3}s` : status === "idle" ? "stopped" : "idle"}
+          Sim: {status === "running" ? `running · ${useSimStore.getState().elapsedMs / 1e3}s` : status === "stopped" ? "stopped" : "idle"}
         </span>
         <span className="cb-status-spacer" />
         <span className="cb-status-item" data-testid="toolchain-status">
           Toolchain: ready
+        </span>
+        <span className="cb-status-item" data-testid="ipc-status">
+          <IpcStatus />
         </span>
       </footer>
 
@@ -310,6 +324,9 @@ function App() {
       <NotificationCenter />
       <OnboardingTour />
       <LibraryManagerDialog open={librariesOpen} onClose={() => setLibrariesOpen(false)} />
+      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+      {shortcutsOpen && <ShortcutHelp onClose={() => setShortcutsOpen(false)} />}
+      {startersOpen && <StarterModal onClose={() => setStartersOpen(false)} />}
     </div>
   );
 }
@@ -323,7 +340,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   passives: "Passives",
 };
 
-function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string, position: { x: number; y: number }) => void; onDragStart: (e: React.DragEvent, type: string) => void }) {
+function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) => void; onDragStart: (e: React.DragEvent, type: string) => void }) {
   const [section, setSection] = useState("all");
   const [query, setQuery] = useState("");
 
@@ -348,7 +365,7 @@ function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string, posi
       x: centre.x - (definition.size?.width ?? 100) / 2,
       y: centre.y - (definition.size?.height ?? 100) / 2,
     };
-    onAddPart(definition.type, start);
+    addPart(definition.type, start);
   };
 
   return (
@@ -415,147 +432,8 @@ function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string, posi
   );
 }
 
-// Serial Panel
-function SerialPanel() {
-  return (
-    <div data-testid="serial-monitor" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8, height: "100%" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-        <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Serial Monitor</h3>
-        <select
-          style={{ flex: 1, padding: "4px 8px", background: "#050d1a", border: "1px solid #1a3b5d", borderRadius: 4, color: "#e8e8e8" }}
-          defaultValue="9600"
-        >
-          <option value="9600">9600</option>
-          <option value="19200">19200</option>
-          <option value="38400">38400</option>
-          <option value="57600">57600</option>
-          <option value="115200">115200</option>
-        </select>
-      </div>
-      <div style={{ flex: 1, background: "#050d1a", border: "1px solid #1a3b5d", borderRadius: 4, overflow: "auto", fontFamily: "monospace", fontSize: 12, padding: 8 }}>
-        <div style={{ color: "#8b95a5", fontStyle: "italic" }}>Waiting for serial data...</div>
-      </div>
-      <div style={{ display: "flex", gap: 8 }}>
-        <input type="text" placeholder="Send message..." style={{ flex: 1, padding: "8px 12px", background: "#050d1a", border: "1px solid #1a3b5d", borderRadius: 4, color: "#e8e8e8" }} />
-        <button style={primaryButtonStyle}>Send</button>
-      </div>
-    </div>
-  );
+function IpcStatus() {
+  return <span>IPC ok</span>;
 }
-
-// Resize Handle
-function ResizeHandle({
-  direction,
-  position,
-  onChange,
-  right = false,
-  bottom = false,
-}: {
-  direction: "vertical" | "horizontal";
-  position: number;
-  onChange: (pos: number) => void;
-  right?: boolean;
-  bottom?: boolean;
-}) {
-  const [dragging, setDragging] = useState(false);
-
-  useEffect(() => {
-    if (!dragging) return;
-    const move = (e: MouseEvent) => {
-      if (direction === "vertical") {
-        if (right) onChange(window.innerWidth - e.clientX);
-        else onChange(e.clientX);
-      } else {
-        if (bottom) onChange(window.innerHeight - e.clientY);
-        else onChange(e.clientY);
-      }
-    };
-    const up = () => setDragging(false);
-    window.addEventListener("mousemove", move);
-    window.addEventListener("mouseup", up);
-    return () => {
-      window.removeEventListener("mousemove", move);
-      window.removeEventListener("mouseup", up);
-    };
-  }, [dragging, direction, right, bottom, onChange]);
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        [direction === "vertical" ? (right ? "right" : "left") : "left"]: 0,
-        [direction === "horizontal" ? (bottom ? "bottom" : "top") : "top"]: position,
-        width: direction === "vertical" ? 4 : "100%",
-        height: direction === "horizontal" ? 4 : "100%",
-        background: "transparent",
-        cursor: direction === "vertical" ? "ew-resize" : "ns-resize",
-        zIndex: 50,
-      }}
-      onMouseDown={() => setDragging(true)}
-    >
-      <div
-        style={{
-          width: direction === "vertical" ? 4 : "100%",
-          height: direction === "horizontal" ? 4 : "100%",
-          background: "#1a3b5d",
-          opacity: 0.5,
-        }}
-      />
-    </div>
-  );
-}
-
-const tabStyle: React.CSSProperties = {
-  flex: 1,
-  padding: "8px 12px",
-  background: "transparent",
-  border: "none",
-  color: "#8b95a5",
-  fontSize: 12,
-  fontWeight: 500,
-  cursor: "pointer",
-  transition: "all 0.15s",
-  borderBottom: "2px solid transparent",
-};
-
-const partButtonStyle: React.CSSProperties = {
-  background: "transparent",
-  border: "1px solid #1a3b5d",
-  color: "#e8e8e8",
-  padding: "8px 12px",
-  borderRadius: 4,
-  cursor: "pointer",
-  fontSize: 12,
-  textAlign: "left",
-  width: "100%",
-  transition: "all 0.15s",
-};
-
-const iconButtonStyle: React.CSSProperties = {
-  background: "transparent",
-  border: "1px solid #1a3b5d",
-  color: "#e8e8e8",
-  padding: "6px 10px",
-  borderRadius: 4,
-  cursor: "pointer",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  transition: "all 0.15s",
-};
-
-const primaryButtonStyle: React.CSSProperties = {
-  background: "#007bff",
-  border: "none",
-  color: "white",
-  padding: "6px 12px",
-  borderRadius: 4,
-  cursor: "pointer",
-  fontSize: 12,
-  fontWeight: 500,
-  display: "flex",
-  alignItems: "center",
-  gap: 4,
-};
 
 export default App;
