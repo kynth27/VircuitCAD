@@ -1,8 +1,9 @@
-import { join } from "node:path";
+import { join, delimiter, relative, isAbsolute, resolve, basename } from "node:path";
 import { spawn } from "node:child_process";
-import { openSync, closeSync, readFileSync, rmSync } from "node:fs";
+import { openSync, closeSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { mkdtemp, writeFile, rm, readFile, readdir } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { app } from "electron";
 import { BOARD, COMPILE_TIMEOUT_MS, toolchainFromDir, type Toolchain } from "./toolchain.js";
 import { buildTranslationUnit, parseCompilerOutput, parseSizeOutput } from "../../shared/compile.js";
 import { dedupeDiagnostics } from "./diagnostics.js";
@@ -42,11 +43,11 @@ export function includedHeaders(text: string): Set<string> {
 
 /** True when `file` stays inside `root`; a library cannot reach outside itself. */
 export function isInside(rootDir: string, file: string): boolean {
-  const relative = join(rootDir, file);
+  const relativePath = relative(rootDir, file);
   return (
-    relative !== "" &&
-    !relative.startsWith("..") &&
-    !join(relative).startsWith("/")
+    relativePath !== "" &&
+    !relativePath.startsWith("..") &&
+    !isAbsolute(relativePath)
   );
 }
 
@@ -114,7 +115,7 @@ export async function librarySources(libraryRoot: string): Promise<string[]> {
       }
       if (!/\.(c|cpp|S)$/.test(entry.name)) continue;
       if (!isInside(libraryRoot, full)) continue;
-      const key = join(full); // resolve equivalent
+      const key = resolve(full);
       if (seen.has(key)) continue;
       seen.add(key);
       sources.push(full);
@@ -127,8 +128,8 @@ export async function librarySources(libraryRoot: string): Promise<string[]> {
 /** Precompiled archives a library ships (`avr/lib<Name>.a`), when it has any. */
 export async function libraryArchives(libraryRoot: string): Promise<Array<{ dir: string; name: string }>> {
   const archives: Array<{ dir: string; name: string }> = [];
-  for (const relative of ["avr", "lib"]) {
-    const dir = join(libraryRoot, relative);
+  for (const subdir of ["avr", "lib"]) {
+    const dir = join(libraryRoot, subdir);
     let entries;
     try {
       entries = await readdir(dir);
@@ -205,14 +206,14 @@ export async function resolveLibraries(
       break;
     }
     if (found === null) continue;
-    const key = join(found.libraryRoot); // resolve equivalent
+    const key = resolve(found.libraryRoot);
     if (seenLibraries.has(key)) continue;
     seenLibraries.add(key);
     const properties = await readLibraryProperties(found.libraryRoot);
     const sources = await librarySources(found.libraryRoot);
     const archives = await libraryArchives(found.libraryRoot);
     const library = {
-      name: properties.name ?? join(found.libraryRoot).split("/").pop()!,
+      name: properties.name ?? basename(found.libraryRoot),
       version: properties.version ?? null,
       author: properties.author ?? null,
       origin: found.origin,
@@ -581,23 +582,70 @@ function toolchainCandidates(): string[] {
       : process.platform === "darwin"
       ? "mac"
       : "linux";
-  // Note: process.resourcesPath and app.getAppPath() are Electron-specific
-  // These will be resolved at runtime in the main process
-  return [
-    join(process.resourcesPath!, "toolchain", platformDir),
-    join(process.cwd(), "resources", "toolchain", platformDir),
-  ];
+  // The directory names match electron-builder's `${os}` macro (`win`, `mac`,
+  // `linux`), not Node's `process.platform` values.
+  const candidates: string[] = [];
+  if (typeof process.resourcesPath === "string") {
+    candidates.push(join(process.resourcesPath, "toolchain", platformDir));
+  }
+  try {
+    candidates.push(
+      join(app.getAppPath(), "resources", "toolchain", platformDir),
+    );
+  } catch {
+    // `app` is not ready yet; the packaged and cwd candidates still apply.
+  }
+  candidates.push(join(process.cwd(), "resources", "toolchain", platformDir));
+  return candidates;
 }
 
 /** Resolves the first available toolchain. */
 export function resolveToolchain(): Toolchain | null {
-  // This is a placeholder - the actual implementation needs Electron's app module
-  // The real implementation is in the main process
   for (const dir of toolchainCandidates()) {
     const toolchain = toolchainFromDir(dir);
     if (toolchain !== null) return toolchain;
   }
   return null;
+}
+
+/**
+ * Compiles are serialised: a classroom machine should not start a second
+ * compiler while the first one is still running.
+ */
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Where user-installed libraries live: the folders named by
+ * `VIRCUITCAD_LIBRARY_PATH`, the project's own `libraries/` folder and the
+ * app's user-data folder. The toolchain's own libraries come last, so a user
+ * library of the same name wins, exactly like the Arduino IDE.
+ */
+export function libraryRoots(
+  projectDir: string | null = null,
+): Array<{ dir: string; origin: "user" | "project" | "toolchain" }> {
+  const roots: Array<{ dir: string; origin: "user" | "project" | "toolchain" }> = [];
+  const override = process.env.VIRCUITCAD_LIBRARY_PATH;
+  if (typeof override === "string" && override !== "") {
+    for (const entry of override.split(delimiter)) {
+      const trimmed = entry.trim();
+      if (trimmed !== "") roots.push({ dir: trimmed, origin: "user" });
+    }
+  }
+  if (typeof projectDir === "string" && projectDir !== "") {
+    roots.push({
+      dir: join(projectDir, "libraries"),
+      origin: "project",
+    });
+  }
+  try {
+    roots.push({
+      dir: join(app.getPath("userData"), "libraries"),
+      origin: "user",
+    });
+  } catch {
+    // `app.getPath` throws before the app is ready; skip the user-data root.
+  }
+  return roots;
 }
 
 /** Compiles a sketch using the vendored toolchain. */
@@ -612,9 +660,13 @@ export async function compileSketch(
   durationMs: number;
   libraries?: Array<{ name: string; version: string | null; author: string | null; origin: "toolchain" | "user" | "project" }>;
 }> {
-  // This will be implemented in the main process with Electron's app module
-  // For now, return a placeholder
-  return MISSING_TOOLCHAIN_RESULT;
+  const task = queue.then(async () => {
+    const toolchain = resolveToolchain();
+    if (toolchain === null) return MISSING_TOOLCHAIN_RESULT;
+    return compileWithToolchain(toolchain, sketch, libraryRoots(projectDir));
+  });
+  queue = task.catch(() => void 0);
+  return task;
 }
 
 /** Reads the toolchain status. */
@@ -624,12 +676,7 @@ export async function readToolchainStatus(): Promise<{
   avrGcc: string | null;
   arduinoCore: string | null;
 }> {
-  return MISSING_TOOLCHAIN_STATUS;
-}
-
-/** Returns library roots for a project. */
-export function libraryRoots(projectDir: string | null = null): Array<{ dir: string; origin: "user" | "project" | "toolchain" }> {
-  const roots: Array<{ dir: string; origin: "user" | "project" | "toolchain" }> = [];
-  // This will be implemented in the main process with Electron's app module
-  return roots;
+  const toolchain = resolveToolchain();
+  if (toolchain === null) return MISSING_TOOLCHAIN_STATUS;
+  return toolchainStatusOf(toolchain);
 }
