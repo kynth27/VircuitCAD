@@ -80,6 +80,7 @@ export function OnboardingTour() {
 
   return (
     <div
+      data-testid="onboarding-tour"
       style={{
         position: "fixed",
         inset: 0,
@@ -103,7 +104,7 @@ export function OnboardingTour() {
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <h2 style={{ margin: 0, fontSize: 18 }}>{currentStep.title}</h2>
-          <button onClick={skip} style={skipButtonStyle}>
+          <button onClick={skip} data-testid="onboarding-skip" style={skipButtonStyle}>
             <Icon name="close" />
           </button>
         </div>
@@ -117,7 +118,11 @@ export function OnboardingTour() {
           <div style={{ flex: 1, textAlign: "center", color: "#8b95a5", fontSize: 13 }}>
             Step {step + 1} of {STEPS.length}
           </div>
-          <button onClick={next} style={step === STEPS.length - 1 ? primaryButtonStyleFinish : primaryButtonStyle}>
+          <button
+            onClick={next}
+            data-testid={step === STEPS.length - 1 ? "onboarding-start" : "onboarding-next"}
+            style={step === STEPS.length - 1 ? primaryButtonStyleFinish : primaryButtonStyle}
+          >
             {step === STEPS.length - 1 ? "Get Started" : "Next"} <Icon name="chevron" />
           </button>
         </div>

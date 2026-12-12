@@ -21,11 +21,11 @@ import {
 } from "./unoPins.js";
 
 /** ATmega328P CPU simulation using avr8js */
-import { CPU, AVRIOPort, AVRTimer, AVRADC, AVRUSART } from "avr8js";
+import { CPU, AVRIOPort, AVRTimer, AVRADC, AVRUSART, avrInstruction, PinState } from "avr8js";
 
-import { 
-  portBConfig, 
-  portCConfig, 
+import {
+  portBConfig,
+  portCConfig,
   portDConfig,
   timer0Config,
   timer1Config,
@@ -42,6 +42,11 @@ import {
   TWI_ENABLE,
   TWI_INTERRUPT_VECTOR,
   LCD_I2C_ADDRESSES,
+  UNO_PIN_PORT_BITS,
+  UNO_PWM_ROUTES,
+  isPwmPin,
+  pwmDutyOf,
+  PWM_TIMER_CONFIGS,
 } from "./unoPins.js";
 
 const DIGITAL_INPUT_HIGH_VOLTS = 2.5;
@@ -227,8 +232,20 @@ export class ArduinoSimulation {
     // Build IR receiver channels
   }
 
-  runForCycles(cycles: number) {
-    this.cpu.cycle(cycles);
+  /**
+   * Runs the CPU until the given cycle count is reached. avr8js exposes the
+   * instruction stepper directly, so the loop is driven here rather than
+   * through a built-in helper.
+   */
+  runUntil(cycles: number): void {
+    while (this.cpu.cycles < cycles) {
+      avrInstruction(this.cpu);
+      this.cpu.tick();
+    }
+  }
+
+  runForCycles(cycles: number): void {
+    this.runUntil(this.cpu.cycles + cycles);
   }
 
   frame(): SimFrame {
@@ -241,12 +258,35 @@ export class ArduinoSimulation {
     const failedParts = new Set<string>();
     const buzzerCurrents = new Map<string, number>();
 
-    // Read pin voltages from ports
-    for (const [portName, port] of Object.entries(this.ports)) {
-      for (let pin = 0; pin < 8; pin++) {
-        const pinName = `${portName}${pin}`;
-        const voltage = port.read(pin) ? 5 : 0;
-        pinVoltages.set(pinName, voltage);
+    // Read pin voltages from the board's ports
+    for (const part of this.document.parts) {
+      if (part.type !== "arduino-uno") continue;
+      for (const [pinId, route] of Object.entries(UNO_PIN_PORT_BITS)) {
+        const port = this.ports[route.port];
+        if (port === undefined) continue;
+        const state = port.pinState(route.bit);
+        const key = `${part.id}:${pinId}`;
+        if (isPwmPin(pinId) && (state === PinState.High || state === PinState.Low)) {
+          const pwm = UNO_PWM_ROUTES[pinId];
+          const duty = pwmDutyOf(PWM_TIMER_CONFIGS[pwm.timer], pwm.channel, this.cpu.data);
+          if (duty !== null) {
+            pinVoltages.set(key, 5 * duty);
+            continue;
+          }
+        }
+        switch (state) {
+          case PinState.High:
+            pinVoltages.set(key, 5);
+            break;
+          case PinState.InputPullUp:
+            pinVoltages.set(key, 5);
+            break;
+          case PinState.Low:
+            pinVoltages.set(key, 0);
+            break;
+          default:
+            pinVoltages.set(key, null);
+        }
       }
     }
 

@@ -167,29 +167,51 @@ export function CircuitCanvas() {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement) return;
-      const { undo, redo, removeSelected, rotateSelected, flipSelected, copySelected, pasteClipboard, selectAll } = useCircuitStore.getState();
-      if ((event.metaKey || event.ctrlKey) && event.key === "z") {
+      const {
+        undo,
+        redo,
+        removeSelected,
+        rotateSelected,
+        flipSelected,
+        copySelected,
+        pasteClipboard,
+        selectAll,
+        duplicateSelected,
+      } = useCircuitStore.getState();
+      const modifier = event.metaKey || event.ctrlKey;
+      const key = event.key.toLowerCase();
+      // The modifier shortcuts come first, so Ctrl+V pastes instead of
+      // flipping the selection vertically.
+      if (modifier && key === "z") {
         event.preventDefault();
         if (event.shiftKey) redo();
         else undo();
-      } else if ((event.metaKey || event.ctrlKey) && event.key === "y") {
+      } else if (modifier && key === "y") {
         event.preventDefault();
         redo();
-      } else if (event.key === "Delete" || event.key === "Backspace") {
-        removeSelected();
-      } else if (event.key === "r") {
-        rotateSelected();
-      } else if (event.key === "h") {
-        flipSelected("horizontal");
-      } else if (event.key === "v") {
-        flipSelected("vertical");
-      } else if ((event.metaKey || event.ctrlKey) && event.key === "c") {
+      } else if (modifier && key === "c") {
+        event.preventDefault();
         copySelected();
-      } else if ((event.metaKey || event.ctrlKey) && event.key === "v") {
+      } else if (modifier && key === "v") {
+        event.preventDefault();
         pasteClipboard();
-      } else if ((event.metaKey || event.ctrlKey) && event.key === "a") {
+      } else if (modifier && key === "a") {
         event.preventDefault();
         selectAll();
+      } else if (modifier && key === "d") {
+        event.preventDefault();
+        duplicateSelected();
+      } else if (key === "r") {
+        rotateSelected();
+      } else if (event.shiftKey && key === "f") {
+        event.preventDefault();
+        flipSelected("horizontal");
+      } else if (event.shiftKey && key === "v") {
+        event.preventDefault();
+        flipSelected("vertical");
+      } else if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        removeSelected();
       } else if (event.key === "Escape") {
         useCircuitStore.getState().selectParts([], false);
       }
@@ -428,7 +450,14 @@ export function CircuitCanvas() {
           const pos = part.position;
           const rot = part.rotation;
           return (
-            <Group key={partId} x={pos.x} y={pos.y} rotation={rot}>
+            <Group
+              key={partId}
+              x={pos.x + width / 2}
+              y={pos.y + height / 2}
+              offsetX={width / 2}
+              offsetY={height / 2}
+              rotation={rot}
+            >
               <Rect
                 x={-4 / viewport.scale}
                 y={-4 / viewport.scale}
@@ -539,6 +568,7 @@ export function CircuitCanvas() {
   return (
     <div
       ref={canvasRef}
+      data-testid="circuit-canvas"
       style={{ width: "100%", height: "100%", position: "relative" }}
       onWheel={handleWheel}
       onDragOver={handleDragOver}
@@ -574,28 +604,31 @@ function WireGlow({ wire, scale, parts, selected, brightness }: any) {
 // Pin labels component
 function PinLabels({ part, scale, active }: { part: any; scale: number; active: boolean }) {
   const boxes = pinLabelBoxes(part, scale);
-  if (boxes.length === 0) return null;
-  const overlapping = pinLabelsOverlap(boxes.map((entry) => entry.box));
+  if (boxes.size === 0) return null;
+  const overlapping = pinLabelsOverlap(boxes.values());
   /* VC-PIN-LABELS-V2 zoom threshold 50% hover */
   const showLabels = !overlapping && (active || scale <= 0.5);
   if (!showLabels) return null;
   return (
     <Group>
-      {boxes.map((box) => (
+      {[...boxes.entries()].map(([pinId, box]) => (
         <Text
-          key={box.pin.id}
-          x={box.box.x}
-          y={box.box.y}
-          text={box.pin.label}
-          fontSize={10 / scale}
+          key={pinId}
+          x={box.x}
+          y={box.y}
+          width={box.width}
+          height={box.height}
+          text={box.label}
+          fontSize={box.fontSize}
           fontFamily="system-ui, sans-serif"
-          fill="#8b95a5"
-          width={box.box.width}
-          height={box.box.height}
+          fontStyle="bold"
+          fill="#eaf4ff"
+          stroke="#040b16"
+          strokeWidth={2.5 / scale}
+          fillAfterStrokeEnabled
           align="center"
           verticalAlign="middle"
-          rotation={box.angle}
-          scaleX={box.mirrored ? -1 : 1}
+          wrap="none"
           listening={false}
         />
       ))}

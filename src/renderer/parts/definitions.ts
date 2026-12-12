@@ -25,6 +25,8 @@ export interface PartDefinition {
   size: { width: number; height: number };
   pinLabelCharWidthFactor?: number;
   pinLabelForceOutside?: boolean;
+  /** Extra inset (world units) applied when labels are placed inside the body. */
+  pinLabelInset?: number;
   defaultProps: Record<string, unknown>;
   pins: Pin[];
   internalNets?: string[][];
@@ -1566,6 +1568,7 @@ export const arduinoUnoDefinition: PartDefinition = {
   category: "boards",
   size: { width: 200, height: 150 },
   pinLabelCharWidthFactor: 0.5,
+  pinLabelInset: 9,
   defaultProps: {},
   pins: [
     pin("0", "D0/RX", { x: 0, y: 15 }),

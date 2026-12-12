@@ -6,7 +6,7 @@ export function InspectorPanel() {
 
   if (selectedPartIds.length === 0) {
     return (
-      <div style={{ padding: 16, color: "#8b95a5", textAlign: "center" }}>
+      <div data-testid="inspector" style={{ padding: 16, color: "#8b95a5", textAlign: "center" }}>
         Select a part to inspect its properties
       </div>
     );
@@ -20,7 +20,7 @@ export function InspectorPanel() {
   const propFields = definition.propFields;
 
   return (
-    <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 16 }}>
+    <div data-testid="inspector" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 16 }}>
       <div>
         <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>{definition.label}</h3>
         <p style={{ margin: "4px 0 0", fontSize: 12, color: "#8b95a5" }}>{definition.type}</p>

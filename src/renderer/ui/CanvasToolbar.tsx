@@ -14,6 +14,7 @@ export function CanvasToolbar() {
 
   return (
     <div
+      data-testid="canvas-toolbar"
       style={{
         position: "absolute",
         top: 12,
@@ -34,6 +35,7 @@ export function CanvasToolbar() {
           onClick={() => zoomBy(1.2)}
           disabled={viewport.scale >= 4}
           title="Zoom In (Ctrl+Scroll)"
+          data-testid="zoom-in"
           style={toolbarButtonStyle}
         >
           <Icon name="zoom-in" />
@@ -42,6 +44,7 @@ export function CanvasToolbar() {
           onClick={() => zoomBy(1 / 1.2)}
           disabled={viewport.scale <= 0.1}
           title="Zoom Out (Ctrl+Scroll)"
+          data-testid="zoom-out"
           style={toolbarButtonStyle}
         >
           <Icon name="zoom-out" />
@@ -49,6 +52,7 @@ export function CanvasToolbar() {
         <button
           onClick={fitToContent}
           title="Fit to Content (F)"
+          data-testid="zoom-fit"
           style={toolbarButtonStyle}
         >
           <Icon name="fit" />
@@ -56,6 +60,7 @@ export function CanvasToolbar() {
         <button
           onClick={() => zoomTo(1)}
           title="Reset Zoom (100%)"
+          data-testid="zoom-level"
           style={toolbarButtonStyle}
         >
           <Icon name="zoom-out" />
@@ -67,6 +72,7 @@ export function CanvasToolbar() {
           onClick={undo}
           disabled={!canUndo}
           title="Undo (Ctrl+Z)"
+          data-testid="undo"
           style={toolbarButtonStyle}
         >
           <Icon name="undo" />
@@ -75,6 +81,7 @@ export function CanvasToolbar() {
           onClick={redo}
           disabled={!canRedo}
           title="Redo (Ctrl+Shift+Z)"
+          data-testid="redo"
           style={toolbarButtonStyle}
         >
           <Icon name="redo" />

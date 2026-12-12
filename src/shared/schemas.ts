@@ -418,6 +418,24 @@ export const circuitDocumentSchema = z.strictObject({
   notes: z.array(noteSchema).optional(),
 });
 
+/** Inferred runtime types for the schemas above. */
+export type Point = z.infer<typeof pointSchema>;
+export type Rotation = z.infer<typeof rotationSchema>;
+export type LedColor = z.infer<typeof ledColorSchema>;
+export type PartType = z.infer<typeof partTypeSchema>;
+export type PinRef = z.infer<typeof pinRefSchema>;
+export type Wire = z.infer<typeof wireSchema>;
+/**
+ * A placed part. The props bag differs per part type, so it stays wide here:
+ * callers narrow it through the discriminated `type` field.
+ */
+type WithLooseProps<T> = T extends { props: infer Props }
+  ? Omit<T, "props"> & { props: Props & Record<string, unknown> }
+  : T;
+export type Part = WithLooseProps<z.infer<typeof partSchema>>;
+export type Note = z.infer<typeof noteSchema>;
+export type CircuitDocument = z.infer<typeof circuitDocumentSchema>;
+
 /** Runtime versions reported by the Electron main process. */
 export const runtimeVersionsSchema = z.strictObject({
   electron: z.string().min(1),
@@ -443,6 +461,12 @@ export const MAX_SKETCH_LENGTH = 200_000;
 /** Compile request payload. */
 export const compileRequestSchema = z.strictObject({
   sketch: z.string().max(MAX_SKETCH_LENGTH),
+  /**
+   * Folder that holds the project's `libraries/` directory. The renderer
+   * sends it when the project is known; otherwise the main process falls back
+   * to the folder remembered for the requesting window.
+   */
+  projectDir: z.string().min(1).optional(),
 });
 
 /** Diagnostic severity. */

@@ -39,32 +39,64 @@ export function pinHasWire(wires: Wire[], pin: PinRef, ignoreId?: string): boole
   );
 }
 
-/** Computes the effective pin position accounting for flip. */
-export function effectivePin(part: Part, pinDef: { id: string; position: Point }): { position: Point } {
-  const { flipX, flipY, rotation, position: partPos } = part;
-  const size = definitionOf(part.type).size;
-  let { x, y } = pinDef.position;
-
-  if (flipX) x = size.width - x;
-  if (flipY) y = size.height - y;
-
-  // Apply rotation
-  for (let i = 0; i < rotation / 90; i++) {
-    const newX = y;
-    const newY = size.width - x;
-    x = newX;
-    y = newY;
+/**
+ * Rotates an offset that is expressed relative to a part's top-left origin,
+ * about that part's centre. Quarter turns are done with exact integer maths so
+ * pins land on exact grid coordinates rather than `Math.cos(Math.PI / 2)` noise.
+ */
+export function rotateOffset(
+  offset: Point,
+  rotation: number,
+  size: { width: number; height: number },
+): Point {
+  const centerX = size.width / 2;
+  const centerY = size.height / 2;
+  const dx = offset.x - centerX;
+  const dy = offset.y - centerY;
+  switch (rotation) {
+    case 0:
+      return { x: offset.x, y: offset.y };
+    case 90:
+      return { x: centerX - dy, y: centerY + dx };
+    case 180:
+      return { x: centerX - dx, y: centerY - dy };
+    case 270:
+      return { x: centerX + dy, y: centerY - dx };
+    default:
+      return { x: offset.x, y: offset.y };
   }
-
-  return { position: { x: partPos.x + x, y: partPos.y + y } };
 }
 
-/** Computes the world position of a pin. */
+/** Pin offset from the part's top-left after mirroring, before rotation. */
+export function localPinPosition(part: Part, pinId: string): Point {
+  const definition = definitionOf(part.type);
+  const local = definition.pins.find((candidate) => candidate.id === pinId);
+  if (local === undefined) return { x: 0, y: 0 };
+  return {
+    x: part.flipX === true ? definition.size.width - local.position.x : local.position.x,
+    y: part.flipY === true ? definition.size.height - local.position.y : local.position.y,
+  };
+}
+
+/**
+ * The pin definition with its mirrored position, for edge and label layout.
+ * The position is local to the part (not yet rotated, not yet in world space).
+ */
+export function effectivePin<T extends { id: string; position: Point }>(
+  part: Part,
+  pin: T,
+): T & { position: Point } {
+  return { ...pin, position: localPinPosition(part, pin.id) };
+}
+
+/** Absolute world position of a pin, accounting for flipping and rotation. */
 export function pinWorldPosition(part: Part, pinId: string): Point {
-  const pinDef = definitionOf(part.type).pins.find((p) => p.id === pinId);
-  if (!pinDef) return { x: part.position.x, y: part.position.y };
-  const effective = effectivePin(part, pinDef);
-  return effective.position;
+  const definition = definitionOf(part.type);
+  const rotated = rotateOffset(localPinPosition(part, pinId), part.rotation, definition.size);
+  return {
+    x: part.position.x + rotated.x,
+    y: part.position.y + rotated.y,
+  };
 }
 
 /**

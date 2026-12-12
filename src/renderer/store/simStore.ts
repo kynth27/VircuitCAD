@@ -23,6 +23,7 @@ interface SimFrame {
 interface SimState {
   status: SimStatus;
   error: string | null;
+  errorStack: string | null;
   elapsedMs: number;
   ledBrightness: Record<string, number>;
   motorSpeed: Record<string, number>;
@@ -171,7 +172,11 @@ export const useSimStore = create<SimState>()((set, get) => {
     } catch (error) {
       cancelLoop();
       engine = null;
-      set({ status: "error", error: String(error) });
+      set({
+        status: "error",
+        error: error instanceof Error ? error.message : String(error),
+        errorStack: error instanceof Error ? (error.stack ?? null) : null,
+      });
       return;
     }
     frameHandle = requestAnimationFrame(tick);
@@ -187,6 +192,7 @@ export const useSimStore = create<SimState>()((set, get) => {
   return {
     status: "idle",
     error: null,
+    errorStack: null,
     elapsedMs: 0,
     ledBrightness: {},
     motorSpeed: {},
@@ -243,7 +249,11 @@ export const useSimStore = create<SimState>()((set, get) => {
         set({ status: "running" });
         frameHandle = requestAnimationFrame(tick);
       } catch (error) {
-        set({ status: "error", error: String(error) });
+        set({
+          status: "error",
+          error: error instanceof Error ? error.message : String(error),
+          errorStack: error instanceof Error ? (error.stack ?? null) : null,
+        });
       }
     },
 
@@ -265,6 +275,7 @@ export const useSimStore = create<SimState>()((set, get) => {
       set({
         status: "idle",
         error: null,
+        errorStack: null,
         elapsedMs: 0,
         ledBrightness: {},
         motorSpeed: {},

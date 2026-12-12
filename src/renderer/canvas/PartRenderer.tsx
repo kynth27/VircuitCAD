@@ -1,10 +1,30 @@
-import { Group, Rect, Circle, Line, Text, RegularPolygon, Star, Ring, Path } from "react-konva";
+import { useRef } from "react";
+import { Group, Rect, Circle, Line, Text, RegularPolygon, Star, Ring, Path, Shape } from "react-konva";
 import { definitionOf, allDefinitions, type PartDefinition } from "../parts/definitions.js";
 import { LED_COLORS, LED_DRAWING, mixRgbGlow, PART_BODY_FILL, PART_BODY_STROKE } from "../parts/partColors.js";
 import { resistorBands, resistorBandSpec } from "../parts/resistorBands.js";
-import { RESISTOR_PITCH, BREADBOARD_COLUMN_PITCH, BREADBOARD_ROW_PITCH } from "../parts/definitions.js";
+import {
+  RESISTOR_PITCH,
+  BREADBOARD_COLUMN_PITCH,
+  BREADBOARD_ROW_PITCH,
+  RESISTOR_SPAN_PITCHES,
+  RESISTOR_BODY_LENGTH_PITCHES,
+  RESISTOR_BODY_DIAMETER_PITCHES,
+  RESISTOR_LEAD_WIDTH_PITCHES,
+  RESISTOR_BAND_WIDTH_PITCHES,
+  RESISTOR_BAND_SPACING_PITCHES,
+  RESISTOR_FIRST_BAND_INSET_PITCHES,
+  RESISTOR_TOLERANCE_GAP_PITCHES,
+} from "../parts/definitions.js";
 import { pinWorldPosition, effectivePin } from "./geometry.js";
+import { useCircuitStore } from "../store/circuitStore.js";
 import { SEVEN_SEGMENT_PITCH, SEVEN_SEGMENT_IDLE_RING_PITCHES, SEVEN_SEGMENT_ACTIVE_RING_PITCHES, LCD_FONT_CHARSET } from "../sim/unoPins.js";
+
+/**
+ * Konva's `Context` mirrors the Canvas2D API, so the painters below can be
+ * written against the familiar `CanvasRenderingContext2D` surface.
+ */
+type PartContext = CanvasRenderingContext2D;
 
 interface PartRendererProps {
   part: any;
@@ -450,131 +470,170 @@ export function PartRenderer({
   const rot = part.rotation;
   const flipX = part.flipX === true;
   const flipY = part.flipY === true;
+  const { width, height } = definition.size;
+  const dragOrigin = useRef<{ x: number; y: number } | null>(null);
+
+  /**
+   * Paints the part body. Konva hands us its own `Context` wrapper, which
+   * implements the same Canvas2D surface the painters are written against.
+   */
+  const paint = (context: unknown): void => {
+    const ctx = context as PartContext;
+    ctx.save();
+    ctx.scale(1, 1);
+
+    // Draw based on part type
+    switch (part.type) {
+      case "breadboard":
+      case "breadboard-small":
+      case "breadboard-mini":
+        drawBreadboard(ctx, part, definition, scale);
+        break;
+      case "resistor":
+        drawResistor(ctx, part, definition, scale);
+        break;
+      case "led":
+        drawLED(ctx, part, definition, scale, brightness);
+        break;
+      case "seven-segment":
+        drawSevenSegment(ctx, part, definition, scale, brightness);
+        break;
+      case "lcd-16x2":
+      case "lcd-16x2-i2c":
+        drawLCD(ctx, part, definition, lcdDisplay);
+        break;
+      case "battery-aa":
+      case "battery-9v":
+      case "power-supply":
+        drawBattery(ctx, part, definition, scale);
+        break;
+      case "dc-motor":
+      case "gear-motor":
+      case "vibration-motor":
+        drawMotor(ctx, part, definition, scale, motorSpeed);
+        break;
+      case "servo":
+        drawServo(ctx, part, definition, scale);
+        break;
+      case "ic-555":
+      case "ic-556":
+      case "opamp-741":
+      case "comparator-lm393":
+      case "comparator-lm339":
+      case "optocoupler-4n35":
+      case "l293d":
+      case "74hc00":
+      case "74hc02":
+      case "74hc04":
+      case "74hc08":
+      case "74hc10":
+      case "74hc11":
+      case "74hc14":
+      case "74hc20":
+      case "74hc21":
+      case "74hc27":
+      case "74hc32":
+      case "74hc73":
+      case "74hc74":
+      case "74hc75":
+      case "74hc86":
+      case "74hc93":
+      case "74hc131":
+      case "74hc132":
+      case "74hc283":
+      case "74hc4017":
+      case "74hc595":
+      case "cd4511":
+        drawIC(ctx, part, definition, scale);
+        break;
+      case "transistor-npn":
+      case "transistor-pnp":
+        drawTransistor(ctx, part, definition, scale);
+        break;
+      case "mosfet-n":
+      case "mosfet-p":
+      case "tip120":
+        drawMOSFET(ctx, part, definition, scale);
+        break;
+      case "relay-spdt":
+      case "relay-dpdt":
+        drawRelay(ctx, part, definition, scale);
+        break;
+      default:
+        drawGeneric(ctx, part, definition, scale);
+    }
+
+    // Selection highlight
+    if (selected) {
+      ctx.strokeStyle = "#ffc928";
+      ctx.lineWidth = 2 / scale;
+      ctx.setLineDash([4 / scale, 4 / scale]);
+      ctx.strokeRect(
+        -4 / scale,
+        -4 / scale,
+        definition.size.width + 8 / scale,
+        definition.size.height + 8 / scale,
+      );
+      ctx.setLineDash([]);
+    }
+
+    // Failed indicator
+    if (failed) {
+      ctx.fillStyle = "rgba(229, 72, 77, 0.5)";
+      ctx.fillRect(0, 0, definition.size.width, definition.size.height);
+    }
+
+    ctx.restore();
+  };
 
   return (
     <Group
-      x={pos.x}
-      y={pos.y}
+      x={pos.x + width / 2}
+      y={pos.y + height / 2}
+      offsetX={width / 2}
+      offsetY={height / 2}
       rotation={rot}
       scaleX={flipX ? -1 : 1}
       scaleY={flipY ? -1 : 1}
+      draggable
       onClick={(event) => {
         event.cancelBubble = true;
+        const additive = event.evt?.shiftKey === true;
+        useCircuitStore.getState().selectParts([part.id], additive);
+      }}
+      onTap={(event) => {
+        event.cancelBubble = true;
+        useCircuitStore.getState().selectParts([part.id]);
+      }}
+      onDragStart={(event) => {
+        event.cancelBubble = true;
+        useCircuitStore.getState().beginTransientEdit();
+        const state = useCircuitStore.getState();
+        if (!state.selectedPartIds.includes(part.id)) state.selectParts([part.id]);
+        dragOrigin.current = { x: pos.x, y: pos.y };
+      }}
+      onDragMove={(event) => {
+        event.cancelBubble = true;
+        // Konva reports the node's centre; the part's top-left follows it.
+        const nextX = event.target.x() - width / 2;
+        const nextY = event.target.y() - height / 2;
+        useCircuitStore.getState().movePart(part.id, { x: nextX, y: nextY });
+      }}
+      onDragEnd={(event) => {
+        event.cancelBubble = true;
+        const nextX = event.target.x() - width / 2;
+        const nextY = event.target.y() - height / 2;
+        useCircuitStore.getState().movePart(part.id, { x: nextX, y: nextY });
       }}
     >
-      <canvas
-        width={definition.size.width}
-        height={definition.size.height}
-        style={{
-          width: definition.size.width,
-          height: definition.size.height,
-        }}
-        ref={(canvas) => {
-          if (!canvas) return;
-          const ctx = canvas.getContext("2d");
-          if (!ctx) return;
-
-          ctx.save();
-          ctx.scale(1, 1);
-
-          // Draw based on part type
-          switch (part.type) {
-            case "breadboard":
-            case "breadboard-small":
-            case "breadboard-mini":
-              drawBreadboard(ctx, part, definition, scale);
-              break;
-            case "resistor":
-              drawResistor(ctx, part, definition, scale);
-              break;
-            case "led":
-              drawLED(ctx, part, definition, scale, brightness);
-              break;
-            case "seven-segment":
-              drawSevenSegment(ctx, part, definition, scale, brightness);
-              break;
-            case "lcd-16x2":
-            case "lcd-16x2-i2c":
-              drawLCD(ctx, part, definition, lcdDisplay);
-              break;
-            case "battery-aa":
-            case "battery-9v":
-            case "power-supply":
-              drawBattery(ctx, part, definition, scale);
-              break;
-            case "dc-motor":
-            case "gear-motor":
-            case "vibration-motor":
-              drawMotor(ctx, part, definition, scale, motorSpeed);
-              break;
-            case "servo":
-              drawServo(ctx, part, definition, scale);
-              break;
-            case "ic-555":
-            case "ic-556":
-            case "opamp-741":
-            case "comparator-lm393":
-            case "comparator-lm339":
-            case "optocoupler-4n35":
-            case "l293d":
-            case "74hc00":
-            case "74hc02":
-            case "74hc04":
-            case "74hc08":
-            case "74hc10":
-            case "74hc11":
-            case "74hc14":
-            case "74hc20":
-            case "74hc21":
-            case "74hc27":
-            case "74hc32":
-            case "74hc73":
-            case "74hc74":
-            case "74hc75":
-            case "74hc86":
-            case "74hc93":
-            case "74hc131":
-            case "74hc132":
-            case "74hc283":
-            case "74hc4017":
-            case "74hc595":
-            case "cd4511":
-              drawIC(ctx, part, definition, scale);
-              break;
-            case "transistor-npn":
-            case "transistor-pnp":
-              drawTransistor(ctx, part, definition, scale);
-              break;
-            case "mosfet-n":
-            case "mosfet-p":
-            case "tip120":
-              drawMOSFET(ctx, part, definition, scale);
-              break;
-            case "relay-spdt":
-            case "relay-dpdt":
-              drawRelay(ctx, part, definition, scale);
-              break;
-            default:
-              drawGeneric(ctx, part, definition, scale);
-          }
-
-          // Selection highlight
-          if (selected) {
-            ctx.strokeStyle = "#ffc928";
-            ctx.lineWidth = 2 / scale;
-            ctx.setLineDash([4 / scale, 4 / scale]);
-            ctx.strokeRect(-4 / scale, -4 / scale, definition.size.width + 8 / scale, definition.size.height + 8 / scale);
-            ctx.setLineDash([]);
-          }
-
-          // Failed indicator
-          if (failed) {
-            ctx.fillStyle = "rgba(229, 72, 77, 0.5)";
-            ctx.fillRect(0, 0, definition.size.width, definition.size.height);
-          }
-
-          ctx.restore();
-        }}
+      <Shape sceneFunc={paint} listening={false} />
+      {/* Transparent hit target so the part stays clickable on the canvas. */}
+      <Rect
+        x={0}
+        y={0}
+        width={width}
+        height={height}
+        fill="transparent"
       />
     </Group>
   );

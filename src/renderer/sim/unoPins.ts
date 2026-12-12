@@ -1,5 +1,16 @@
 /** ATmega328P pin and timer configuration for avr8js */
 
+import {
+  portBConfig,
+  portCConfig,
+  portDConfig,
+  timer0Config,
+  timer1Config,
+  timer2Config,
+  adcConfig,
+  usart0Config,
+} from "avr8js";
+
 export const CLOCK_HZ = 16e6;
 
 /** A0-A5 are ADC channels 0-5 on the ATmega328P (port C). */
@@ -35,61 +46,21 @@ export const RGB_LED_4_FORWARD_VOLTS = {
   blue: 3.1,
 };
 
-/** Timer 0 configuration (8-bit, used for delay/millis and PWM on pins 5,6) */
-export const timer0Config = {
-  name: "timer0",
-  bits: 8,
-  TCCRA: 0x44,
-  TCCRB: 0x45,
-  TCNT: 0x46,
-  OCRA: 0x47,
-  OCRB: 0x48,
-  TIMSK: 0x6E,
-  TIFR: 0x35,
-  TOIE: 0,
-  OCIEA: 1,
-  OCIEB: 2,
-  TOV: 0,
-  OCFB: 2,
-  OCFA: 1,
-};
-
-/** Timer 1 configuration (16-bit, used for PWM on pins 9,10 and servo) */
-export const timer1Config = {
-  name: "timer1",
-  bits: 16,
-  TCCRA: 0x80,
-  TCCRB: 0x81,
-  TCNT: 0x84,
-  OCRA: 0x88,
-  OCRB: 0x8A,
-  TIMSK: 0x6F,
-  TIFR: 0x36,
-  TOIE: 0,
-  OCIEA: 1,
-  OCIEB: 2,
-  TOV: 0,
-  OCFB: 2,
-  OCFA: 1,
-};
-
-/** Timer 2 configuration (8-bit, used for PWM on pins 3,11 and tone()) */
-export const timer2Config = {
-  name: "timer2",
-  bits: 8,
-  TCCRA: 0xB0,
-  TCCRB: 0xB1,
-  TCNT: 0xB2,
-  OCRA: 0xB3,
-  OCRB: 0xB4,
-  TIMSK: 0x70,
-  TIFR: 0x37,
-  TOIE: 0,
-  OCIEA: 1,
-  OCIEB: 2,
-  TOV: 0,
-  OCFB: 2,
-  OCFA: 1,
+/**
+ * avr8js owns the register-level layout of the ATmega328P peripherals. Its
+ * configs carry the PIN/DDR/PORT addresses, the interrupt vectors and the
+ * compare-output pin routing that `AVRIOPort`, `AVRTimer`, `AVRADC` and
+ * `AVRUSART` expect, so they are used verbatim rather than re-derived here.
+ */
+export {
+  portBConfig,
+  portCConfig,
+  portDConfig,
+  timer0Config,
+  timer1Config,
+  timer2Config,
+  adcConfig,
+  usart0Config,
 };
 
 export const PWM_TIMER_CONFIGS = [timer0Config, timer1Config, timer2Config];
@@ -119,91 +90,94 @@ export function pwmDutyOf(config: any, channel: "A" | "B", data: Uint8Array): nu
   return Math.min(1, Math.max(0, duty));
 }
 
-/** Port B configuration (digital pins 8-13) */
-export const portBConfig = {
-  name: "B",
-  pins: [
-    { bit: 0, name: "PB0", arduino: 8, capabilities: { digital: true, pcint: true } },
-    { bit: 1, name: "PB1", arduino: 9, capabilities: { digital: true, pwm: "timer1A", pcint: true } },
-    { bit: 2, name: "PB2", arduino: 10, capabilities: { digital: true, pwm: "timer1B", pcint: true } },
-    { bit: 3, name: "PB3", arduino: 11, capabilities: { digital: true, pwm: "timer2A", pcint: true, spi: "MOSI" } },
-    { bit: 4, name: "PB4", arduino: 12, capabilities: { digital: true, pcint: true, spi: "MISO" } },
-    { bit: 5, name: "PB5", arduino: 13, capabilities: { digital: true, pcint: true, spi: "SCK" } },
-    { bit: 6, name: "PB6", arduino: null, capabilities: { xtal: true } },
-    { bit: 7, name: "PB7", arduino: null, capabilities: { xtal: true } },
+/**
+ * Arduino pin to ATmega328P port/bit map. The simulator needs it to turn a
+ * board pin into the port bit it drives.
+ */
+export const UNO_PORT_PINS = {
+  B: [
+    { bit: 0, arduino: 8 },
+    { bit: 1, arduino: 9 },
+    { bit: 2, arduino: 10 },
+    { bit: 3, arduino: 11 },
+    { bit: 4, arduino: 12 },
+    { bit: 5, arduino: 13 },
   ],
-  registers: {
-    PORT: 0x25,
-    DDR: 0x24,
-    PIN: 0x23,
-    PCICR: 0x68,
-    PCMSK: 0x69,
-  },
-};
-
-/** Port C configuration (analog pins A0-A5, digital pins 14-19) */
-export const portCConfig = {
-  name: "C",
-  pins: [
-    { bit: 0, name: "PC0", arduino: "A0", capabilities: { digital: true, analog: 0, pcint: true } },
-    { bit: 1, name: "PC1", arduino: "A1", capabilities: { digital: true, analog: 1, pcint: true } },
-    { bit: 2, name: "PC2", arduino: "A2", capabilities: { digital: true, analog: 2, pcint: true } },
-    { bit: 3, name: "PC3", arduino: "A3", capabilities: { digital: true, analog: 3, pcint: true } },
-    { bit: 4, name: "PC4", arduino: "A4", capabilities: { digital: true, analog: 4, pcint: true, i2c: "SDA" } },
-    { bit: 5, name: "PC5", arduino: "A5", capabilities: { digital: true, analog: 5, pcint: true, i2c: "SCL" } },
-    { bit: 6, name: "PC6", arduino: "RST", capabilities: { reset: true } },
+  C: [
+    { bit: 0, arduino: "A0" },
+    { bit: 1, arduino: "A1" },
+    { bit: 2, arduino: "A2" },
+    { bit: 3, arduino: "A3" },
+    { bit: 4, arduino: "A4" },
+    { bit: 5, arduino: "A5" },
   ],
-  registers: {
-    PORT: 0x28,
-    DDR: 0x27,
-    PIN: 0x26,
-    PCICR: 0x68,
-    PCMSK: 0x6A,
-  },
-};
-
-/** Port D configuration (digital pins 0-7) */
-export const portDConfig = {
-  name: "D",
-  pins: [
-    { bit: 0, name: "PD0", arduino: 0, capabilities: { digital: true, uart: "RX" } },
-    { bit: 1, name: "PD1", arduino: 1, capabilities: { digital: true, uart: "TX" } },
-    { bit: 2, name: "PD2", arduino: 2, capabilities: { digital: true, extint: 0 } },
-    { bit: 3, name: "PD3", arduino: 3, capabilities: { digital: true, pwm: "timer2B", extint: 1 } },
-    { bit: 4, name: "PD4", arduino: 4, capabilities: { digital: true } },
-    { bit: 5, name: "PD5", arduino: 5, capabilities: { digital: true, pwm: "timer0B" } },
-    { bit: 6, name: "PD6", arduino: 6, capabilities: { digital: true, pwm: "timer0A" } },
-    { bit: 7, name: "PD7", arduino: 7, capabilities: { digital: true } },
+  D: [
+    { bit: 0, arduino: 0 },
+    { bit: 1, arduino: 1 },
+    { bit: 2, arduino: 2 },
+    { bit: 3, arduino: 3 },
+    { bit: 4, arduino: 4 },
+    { bit: 5, arduino: 5 },
+    { bit: 6, arduino: 6 },
+    { bit: 7, arduino: 7 },
   ],
-  registers: {
-    PORT: 0x2B,
-    DDR: 0x2A,
-    PIN: 0x29,
-    PCICR: 0x68,
-    PCMSK: 0x6B,
-  },
+} as const;
+
+/** The six digital pins wired to an ATmega328P timer output compare channel. */
+export const UNO_PWM_PIN_IDS = ["3", "5", "6", "9", "10", "11"];
+
+/**
+ * Physical PWM routing of the Uno R3. Pins 3 and 11 are timer 2, 5/6 are
+ * timer 0, and 9/10 are the two channels of 16-bit timer 1.
+ */
+export const UNO_PWM_ROUTES: Record<string, { timer: number; channel: "A" | "B" }> = {
+  "3": { timer: 2, channel: "B" },
+  "5": { timer: 0, channel: "B" },
+  "6": { timer: 0, channel: "A" },
+  "9": { timer: 1, channel: "A" },
+  "10": { timer: 1, channel: "B" },
+  "11": { timer: 2, channel: "A" },
 };
 
-/** ADC configuration */
-export const adcConfig = {
-  ADMUX: 0x7C,
-  ADCSRA: 0x7A,
-  ADCSRB: 0x7B,
-  ADCH: 0x79,
-  ADCL: 0x78,
-  channels: 6,
-  vref: 5,
+export function isPwmPin(pinId: string): boolean {
+  return UNO_PWM_PIN_IDS.includes(pinId);
+}
+
+/**
+ * Board pin id to ATmega328P port and bit. Only the pins the simulator can
+ * read back are listed; the power and programming pins have no port bit.
+ */
+export const UNO_PIN_PORT_BITS: Record<string, { port: "B" | "C" | "D"; bit: number }> = {
+  "0": { port: "D", bit: 0 },
+  "1": { port: "D", bit: 1 },
+  "2": { port: "D", bit: 2 },
+  "3": { port: "D", bit: 3 },
+  "4": { port: "D", bit: 4 },
+  "5": { port: "D", bit: 5 },
+  "6": { port: "D", bit: 6 },
+  "7": { port: "D", bit: 7 },
+  "8": { port: "B", bit: 0 },
+  "9": { port: "B", bit: 1 },
+  "10": { port: "B", bit: 2 },
+  "11": { port: "B", bit: 3 },
+  "12": { port: "B", bit: 4 },
+  "13": { port: "B", bit: 5 },
+  a0: { port: "C", bit: 0 },
+  a1: { port: "C", bit: 1 },
+  a2: { port: "C", bit: 2 },
+  a3: { port: "C", bit: 3 },
+  a4: { port: "C", bit: 4 },
+  a5: { port: "C", bit: 5 },
+  sda: { port: "C", bit: 4 },
+  scl: { port: "C", bit: 5 },
 };
 
-/** USART0 configuration */
-export const usart0Config = {
-  UDR: 0xC6,
-  UCSRA: 0xC0,
-  UCSRB: 0xC1,
-  UCSRC: 0xC2,
-  UBRR: 0xC4,
-  baud: 9600,
-};
+/** Internal pull-up, active when a pin is an input with PORTx bit set. */
+export const PIN_PULLUP_RESISTANCE_OHMS = 3e4;
+
+/** The Uno's 5 V rail comes from USB through a polyfuse; model a little sag. */
+export const VCC_5V_RESISTANCE_OHMS = 0.5;
+export const GROUND_RESISTANCE_OHMS = 0.1;
 
 /** TWI (I2C) registers */
 export const TWI_TWBR = 184;
