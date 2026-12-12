@@ -87,12 +87,12 @@ export function StarterModal({ onClose }: StarterModalProps) {
 
   const needle = query.trim().toLowerCase();
   const groups = useMemo(() => {
-    const result = STARTER_CATEGORIES.map((category) => ({
+    const result: Array<{ id: string; label: string; blurb: string; items: typeof STARTERS }> = STARTER_CATEGORIES.map((category) => ({
       ...category,
-      items: STARTERS.filter((s) => s.category === category.id),
+      items: STARTERS.filter((s: typeof STARTERS[number]) => s.category === category.id),
     })).filter((group) => group.items.length > 0);
     if (needle !== "") {
-      return groups.map((group) => ({
+      return result.map((group) => ({
         ...group,
         items: group.items.filter(
           (s) =>
@@ -101,7 +101,7 @@ export function StarterModal({ onClose }: StarterModalProps) {
         ),
       })).filter((group) => group.items.length > 0);
     }
-    return groups;
+    return result;
   }, [query]);
 
   return (

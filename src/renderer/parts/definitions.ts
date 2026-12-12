@@ -1779,8 +1779,8 @@ export const definitions: Record<PartType, PartDefinition> = {
 } as const;
 
 /** Gets the definition for a part type. */
-export function definitionOf(type: PartType): PartDefinition {
-  return definitions[type];
+export function definitionOf(type: string): PartDefinition {
+  return definitions[type as PartType];
 }
 
 /** All definitions as an array for the parts panel. */

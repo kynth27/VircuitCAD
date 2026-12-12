@@ -44,7 +44,7 @@ export function NotificationCenter() {
             gap: 12,
           }}
         >
-          <Icon name={TYPE_STYLES[notification.type].icon} style={{ color: TYPE_STYLES[notification.type].border, flexShrink: 0 }} />
+          <Icon name={TYPE_STYLES[notification.type].icon as any} style={{ color: TYPE_STYLES[notification.type].border, flexShrink: 0 }} />
           <div style={{ flex: 1, color: "#e8e8e8", fontSize: 13, lineHeight: 1.5 }}>
             {notification.message}
           </div>

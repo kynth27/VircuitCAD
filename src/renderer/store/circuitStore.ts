@@ -378,10 +378,10 @@ export const useCircuitStore = create<CircuitState>()((set, get) => {
         if (value === "") return;
         const numeric = typeof value === "number" ? value : Number(value);
         if (!Number.isFinite(numeric)) return;
-        parsedValue = Math.min(field.max, Math.max(field.min, numeric));
+        parsedValue = Math.min(field.max ?? Infinity, Math.max(field.min ?? -Infinity, numeric));
       } else {
         const text = String(value);
-        if (!field.options.includes(text)) return;
+        if (!field.options?.includes(text)) return;
         parsedValue = text;
       }
       const candidate = partSchema.safeParse({
@@ -483,6 +483,7 @@ export const useCircuitStore = create<CircuitState>()((set, get) => {
         if (!(wire.from.partId === partId || wire.to.partId === partId)) return true;
         if (!fromIsBreadboard && !toIsBreadboard) return true;
         const breadboardPart = fromIsBreadboard ? fromPart : toPart;
+        if (!breadboardPart) return true;
         const boardDefinition = definitionOf(breadboardPart.type);
         const partLeft = part.position.x;
         const partRight = partLeft + definition.size.width;
@@ -716,7 +717,7 @@ export function buildNetlist(document: {
       if (!parent.has(firstKey)) continue;
       for (const other of rest) {
         const otherKey = pinKey({ partId: part.id, pinId: other });
-        if (parent.has(otherKey)) union(parent, firstKey, otherKey);
+        if (parent.has(otherKey)) union(firstKey, otherKey);
       }
     }
   }

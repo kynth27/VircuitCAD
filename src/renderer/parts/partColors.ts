@@ -38,7 +38,7 @@ function ledRgba(hex: string, alpha: number): string {
 }
 
 /** Saturated primaries used when adding the dies together as light. */
-const RGB_MIX_COLORS = {
+const RGB_MIX_COLORS: Record<string, string> = {
   red: "#ff0000",
   green: "#00ff00",
   blue: "#0000ff",
@@ -58,7 +58,7 @@ export function mixRgbGlow(channels: { red?: number; green?: number; blue?: numb
   color: string;
   strength: number;
 } {
-  const levels = {
+  const levels: Record<string, number> = {
     red: Math.min(1, Math.max(0, channels.red ?? 0)),
     green: Math.min(1, Math.max(0, channels.green ?? 0)),
     blue: Math.min(1, Math.max(0, channels.blue ?? 0)),

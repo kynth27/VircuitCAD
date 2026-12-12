@@ -64,7 +64,7 @@ void loop() {
   openProject(path: string, project: CircuitDocument) {
     useCircuitStore.getState().replaceDocument(project);
     useViewportStore.getState().reset();
-    set({ currentProjectPath: path, currentProjectName: project.name ?? "untitled", isDirty: false });
+    set({ currentProjectPath: path, currentProjectName: (project as any).name ?? "untitled", isDirty: false });
     reportWindowState();
   },
 
@@ -83,7 +83,7 @@ void loop() {
       circuit: useCircuitStore.getState().document,
       sketch: useSketchStore.getState().source,
     };
-    const serialized = serializeProject(project);
+    const serialized = serializeProject(project as any);
     try {
       await (window as any).api.saveProject({ project, path: targetPath });
       set({ currentProjectPath: targetPath, isDirty: false });

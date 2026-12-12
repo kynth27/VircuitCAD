@@ -10,6 +10,7 @@ import {
   adcConfig,
   usart0Config,
 } from "avr8js";
+import { BREADBOARD_COLUMN_PITCH } from "../parts/definitions.js";
 
 export const CLOCK_HZ = 16e6;
 
@@ -398,10 +399,10 @@ export function feedLcdBackpack(display: any, byte: number) {
 /** Seven-segment display pitch and geometry constants */
 export const SEVEN_SEGMENT_PITCH_MM = 2.54;
 export const PUSH_BUTTON_PITCH_MM = 2.54;
-export const BREADBOARD_COLUMN_PITCH = 10;
 export const SEVEN_SEGMENT_PITCH = (SEVEN_SEGMENT_PITCH_MM / PUSH_BUTTON_PITCH_MM) * BREADBOARD_COLUMN_PITCH;
 export const SEVEN_SEGMENT_IDLE_RING_PITCHES = 0.28;
 export const SEVEN_SEGMENT_ACTIVE_RING_PITCHES = 0.55;
+export const RGB_LED_4_SERIES_RESISTANCE_OHMS = 6;
 
 /** Pin key: "partId:pinId". */
 export function pinKey(ref: { partId: string; pinId: string }): string {

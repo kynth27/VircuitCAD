@@ -60,7 +60,7 @@ export function blankLiterals(source: string): string {
       index += 1;
       continue;
     }
-    out[index] = character;
+    out[index] = character as " " | "\n";
     index += 1;
   }
   return out.join("");

@@ -19,8 +19,7 @@ export function schematicEngineTheme(dark: boolean): any {
   if (!engine) return null;
   return engine.buildEngineTheme(dark, (name: string) => {
     try {
-      return globalThis.document.documentElement
-        .getComputedStyle(globalThis.document.documentElement)
+      return globalThis.getComputedStyle(globalThis.document.documentElement)
         .getPropertyValue(name);
     } catch {
       return null;

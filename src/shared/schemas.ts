@@ -730,7 +730,10 @@ export function parseProjectText(text: string, fileName?: string): z.infer<typeo
       'This is not a VircuitCAD project: the "vircuit-project" format marker is missing.',
     );
   }
-  if (typeof (parsed as Record<string, unknown>).version === "number" && (parsed as Record<string, unknown>).version > 2) {
+  if (
+    typeof (parsed as Record<string, unknown>).version === "number" &&
+    ((parsed as Record<string, unknown>).version as number) > 2
+  ) {
     throw new ProjectFileError(
       `This project was saved by a newer version of VircuitCAD (file version ${(parsed as Record<string, unknown>).version}; this app supports up to 2). Update the app to open it.`,
     );

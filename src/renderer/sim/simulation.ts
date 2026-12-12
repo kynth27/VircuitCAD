@@ -33,7 +33,7 @@ import {
   ANALOG_PIN_IDS,
   DIGITAL_INPUT_HIGH_VOLTS,
   LED_FULL_BRIGHTNESS_AMPS,
-  MOTOR_FULL_CURRENT_AMPS,
+  pinKey,
 } from "./unoPins.js";
 
 /** ATmega328P CPU simulation using avr8js */
@@ -83,7 +83,7 @@ export class ArduinoSimulation {
   adc: any;
   twiState: any;
   twiInterrupt: any;
-  lcdDisplays: Map<string, any>;
+  lcdDisplays: Map<string, any> = new Map();
   document: any;
   netlist: any;
   ultrasonicChannels: any[] = [];
@@ -233,14 +233,18 @@ export class ArduinoSimulation {
    * Reads the pin registers and builds a map of voltage drivers:
    * each Arduino pin that is High/Low/PWM becomes a voltage source.
    */
-  drivers(): Map<string, { volts: number; resistanceOhms: number; duty?: number }> {
+  drivers(): {
+    drivers: Map<string, { volts: number; resistanceOhms: number; duty?: number }>;
+    pinVoltages: Map<string, number>;
+  } {
     const drivers = new Map<string, { volts: number; resistanceOhms: number; duty?: number }>();
+    const pinVoltages = new Map<string, number>();
     for (const part of this.document.parts) {
       if (part.type !== "arduino-uno") continue;
       for (const pinId of UNO_IO_PIN_IDS) {
         const spec = unoPinSpec(pinId);
-        if (spec?.kind !== "io") continue;
-        const state = this.ports[spec.port].pinState(spec.bit);
+        if (!spec || spec.kind !== "io") continue;
+        const state = this.ports[spec.port!].pinState(spec.bit!);
         const key = pinKey({ partId: part.id, pinId });
         if (isPwmPin(pinId) && (state === PinState.High || state === PinState.Low)) {
           const route = UNO_PWM_ROUTES[pinId];
@@ -251,18 +255,22 @@ export class ArduinoSimulation {
               resistanceOhms: 25,
               duty,
             });
+            pinVoltages.set(key, duty > 0 ? 5 : 0);
             continue;
           }
         }
         switch (state) {
           case PinState.High:
             drivers.set(key, { volts: 5, resistanceOhms: 25 });
+            pinVoltages.set(key, 5);
             break;
           case PinState.Low:
             drivers.set(key, { volts: 0, resistanceOhms: 25 });
+            pinVoltages.set(key, 0);
             break;
           case PinState.InputPullUp:
             drivers.set(key, { volts: 5, resistanceOhms: PIN_PULLUP_RESISTANCE_OHMS });
+            pinVoltages.set(key, 5);
             break;
           default:
             break;
@@ -273,7 +281,7 @@ export class ArduinoSimulation {
         const key = pinKey({ partId: part.id, pinId });
         if (spec.kind === "vcc")
           drivers.set(key, {
-            volts: spec.volts,
+            volts: spec.volts ?? 0,
             resistanceOhms: spec.volts === 5 ? VCC_5V_RESISTANCE_OHMS : 1,
           });
         else if (spec.kind === "gnd")
@@ -283,7 +291,7 @@ export class ArduinoSimulation {
           });
       }
     }
-    return drivers;
+    return { drivers, pinVoltages };
   }
 
   /**
@@ -305,7 +313,7 @@ export class ArduinoSimulation {
   /** Feeds the solved net voltages back into the CPU: analog channels drive
    *  analogRead(), and input pins read the level the external circuit imposes. */
   syncInputs(): void {
-    const uno = this.document.parts.find((part) => part.type === "arduino-uno");
+    const uno = this.document.parts.find((part: { type: string }) => part.type === "arduino-uno");
     if (uno === void 0 || !this.lastSolve) return;
     for (const [channel, pinId] of ANALOG_PIN_IDS.entries()) {
       const net = this.netlist.netIdOf({ partId: uno.id, pinId });
@@ -314,9 +322,9 @@ export class ArduinoSimulation {
     }
     for (const pinId of UNO_IO_PIN_IDS) {
       const spec = unoPinSpec(pinId);
-      if (spec?.kind !== "io") continue;
-      const port = this.ports[spec.port];
-      const state = port.pinState(spec.bit);
+      if (!spec || spec.kind !== "io") continue;
+      const port = this.ports[spec.port!];
+      const state = port.pinState(spec.bit!);
       if (state === PinState.High || state === PinState.Low) continue;
       const net = this.netlist.netIdOf({ partId: uno.id, pinId });
       const volts = net === void 0 ? 0 : (this.lastSolve.netVoltages.get(net) ?? 0);
@@ -400,7 +408,7 @@ export class ArduinoSimulation {
     for (const servo of this.servoChannels)
       if (servo.angle !== null) servoAngles.set(servo.servoId, servo.angle);
 
-    const buzzerCurrents = new Map(this.lastSolve?.buzzerCurrents ?? []);
+    const buzzerCurrents = new Map<string, number>(this.lastSolve?.buzzerCurrents ?? []);
 
     return {
       elapsedMs,

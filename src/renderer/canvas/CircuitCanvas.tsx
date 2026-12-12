@@ -358,7 +358,7 @@ export function CircuitCanvas() {
       for (const pinDef of definition.pins) {
         let state: any = "idle";
         let connectedColor: string | null = null;
-        const partColor = part.props?.color as string ?? "red";
+        const partColor = (part.props as any)?.color ?? "red";
 
         // Determine pin state based on selection and interaction
         if (selectedWireId) {

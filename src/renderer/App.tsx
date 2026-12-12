@@ -46,9 +46,7 @@ function App() {
         ? "building sketch…"
         : status === "error"
           ? "simulation error"
-          : status === "stopped"
-            ? "stopped"
-            : "not simulating";
+          : "not simulating";
 
   const doc = useCircuitStore.getState().document;
   const sceneCounts = `${doc.parts.length} part${doc.parts.length === 1 ? "" : "s"} · ${doc.wires.length} wire${doc.wires.length === 1 ? "" : "s"}`;
@@ -268,7 +266,7 @@ function App() {
           {sceneCounts}
         </span>
         <span className="cb-status-item" data-testid="sim-readout">
-          Sim: {status === "running" ? `running · ${useSimStore.getState().elapsedMs / 1e3}s` : status === "stopped" || status === "idle" ? "stopped" : "idle"}
+          Sim: {status === "running" ? `running · ${useSimStore.getState().elapsedMs / 1e3}s` : "idle"}
         </span>
         <span className="cb-status-spacer" />
         <span className="cb-status-item" data-testid="toolchain-status">
@@ -340,7 +338,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   passives: "Passives",
 };
 
-function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) => void; onDragStart: (e: React.DragEvent, type: string) => void }) {
+function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string, position: { x: number; y: number }) => void; onDragStart: (e: React.DragEvent, type: string) => void }) {
   const [section, setSection] = useState("all");
   const [query, setQuery] = useState("");
 

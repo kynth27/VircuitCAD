@@ -37,7 +37,7 @@ export function InspectorPanel() {
               {field.kind === "number" ? (
                 <input
                   type="number"
-                  value={part.props[field.key] ?? ""}
+                  value={(part.props as any)[field.key] ?? ""}
                   onChange={(e) => {
                     const value = e.target.value === "" ? "" : Number(e.target.value);
                     setPartProp(part.id, field.key, value);
@@ -57,7 +57,7 @@ export function InspectorPanel() {
                 />
               ) : (
                 <select
-                  value={part.props[field.key] ?? ""}
+                  value={(part.props as any)[field.key] ?? ""}
                   onChange={(e) => setPartProp(part.id, field.key, e.target.value)}
                   style={{
                     background: "#0d1a2e",
@@ -69,7 +69,7 @@ export function InspectorPanel() {
                     width: "100%",
                   }}
                 >
-                  {field.options.map((opt) => (
+                  {field.options?.map((opt) => (
                     <option key={opt} value={opt}>
                       {opt}
                     </option>

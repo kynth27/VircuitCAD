@@ -243,7 +243,7 @@ export const useSimStore = create<SimState>()((set, get) => {
         };
         simulation.readInputs = () => currentSolveOptions();
         engine = simulation;
-        window.__LCD_SIM_ENGINE__ = simulation;
+        ;(window as any).__LCD_SIM_ENGINE__ = simulation;
         lastFrameTime = performance.now();
         lastPublishTime = 0;
         lastBrightnessSignature = "";

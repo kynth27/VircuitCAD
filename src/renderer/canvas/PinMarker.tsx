@@ -97,7 +97,7 @@ export function PinMarker({
           : state === "active" || state === "target"
             ? "#ffc928"
             : "#0a1627"
-    : null;
+    : undefined;
 
   const sevenSegmentRingRadius = 0; // Simplified
 
