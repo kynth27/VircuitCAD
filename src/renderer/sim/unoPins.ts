@@ -35,6 +35,63 @@ export const RGB_LED_4_FORWARD_VOLTS = {
   blue: 3.1,
 };
 
+/** Timer 0 configuration (8-bit, used for delay/millis and PWM on pins 5,6) */
+export const timer0Config = {
+  name: "timer0",
+  bits: 8,
+  TCCRA: 0x44,
+  TCCRB: 0x45,
+  TCNT: 0x46,
+  OCRA: 0x47,
+  OCRB: 0x48,
+  TIMSK: 0x6E,
+  TIFR: 0x35,
+  TOIE: 0,
+  OCIEA: 1,
+  OCIEB: 2,
+  TOV: 0,
+  OCFB: 2,
+  OCFA: 1,
+};
+
+/** Timer 1 configuration (16-bit, used for PWM on pins 9,10 and servo) */
+export const timer1Config = {
+  name: "timer1",
+  bits: 16,
+  TCCRA: 0x80,
+  TCCRB: 0x81,
+  TCNT: 0x84,
+  OCRA: 0x88,
+  OCRB: 0x8A,
+  TIMSK: 0x6F,
+  TIFR: 0x36,
+  TOIE: 0,
+  OCIEA: 1,
+  OCIEB: 2,
+  TOV: 0,
+  OCFB: 2,
+  OCFA: 1,
+};
+
+/** Timer 2 configuration (8-bit, used for PWM on pins 3,11 and tone()) */
+export const timer2Config = {
+  name: "timer2",
+  bits: 8,
+  TCCRA: 0xB0,
+  TCCRB: 0xB1,
+  TCNT: 0xB2,
+  OCRA: 0xB3,
+  OCRB: 0xB4,
+  TIMSK: 0x70,
+  TIFR: 0x37,
+  TOIE: 0,
+  OCIEA: 1,
+  OCIEB: 2,
+  TOV: 0,
+  OCFB: 2,
+  OCFA: 1,
+};
+
 export const PWM_TIMER_CONFIGS = [timer0Config, timer1Config, timer2Config];
 
 /**
@@ -125,63 +182,6 @@ export const portDConfig = {
     PCICR: 0x68,
     PCMSK: 0x6B,
   },
-};
-
-/** Timer 0 configuration (8-bit, used for delay/millis and PWM on pins 5,6) */
-export const timer0Config = {
-  name: "timer0",
-  bits: 8,
-  TCCRA: 0x44,
-  TCCRB: 0x45,
-  TCNT: 0x46,
-  OCRA: 0x47,
-  OCRB: 0x48,
-  TIMSK: 0x6E,
-  TIFR: 0x35,
-  TOIE: 0,
-  OCIEA: 1,
-  OCIEB: 2,
-  TOV: 0,
-  OCFB: 2,
-  OCFA: 1,
-};
-
-/** Timer 1 configuration (16-bit, used for PWM on pins 9,10 and servo) */
-export const timer1Config = {
-  name: "timer1",
-  bits: 16,
-  TCCRA: 0x80,
-  TCCRB: 0x81,
-  TCNT: 0x84,
-  OCRA: 0x88,
-  OCRB: 0x8A,
-  TIMSK: 0x6F,
-  TIFR: 0x36,
-  TOIE: 0,
-  OCIEA: 1,
-  OCIEB: 2,
-  TOV: 0,
-  OCFB: 2,
-  OCFA: 1,
-};
-
-/** Timer 2 configuration (8-bit, used for PWM on pins 3,11 and tone()) */
-export const timer2Config = {
-  name: "timer2",
-  bits: 8,
-  TCCRA: 0xB0,
-  TCCRB: 0xB1,
-  TCNT: 0xB2,
-  OCRA: 0xB3,
-  OCRB: 0xB4,
-  TIMSK: 0x70,
-  TIFR: 0x37,
-  TOIE: 0,
-  OCIEA: 1,
-  OCIEB: 2,
-  TOV: 0,
-  OCFB: 2,
-  OCFA: 1,
 };
 
 /** ADC configuration */
