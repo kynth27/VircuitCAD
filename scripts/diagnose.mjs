@@ -464,6 +464,9 @@ const TOUR_STEPS = [
   {
     name: "switch-right-tabs",
     code: `(() => {
+      // The original bundle's right drawer is inside the code panel; open it first.
+      const codeBtn = document.querySelector('[data-testid="code-toggle"]');
+      if (codeBtn && !codeBtn.classList.contains("is-pressed")) codeBtn.click();
       const drawer = document.querySelector('[data-testid="serial-drawer"]');
       if (!drawer) return { skipped: "no serial-drawer" };
       const out = [];
@@ -558,7 +561,13 @@ const TOUR_STEPS = [
   {
     name: "open-library-manager",
     code: `(() => {
-      const button = document.querySelector('[data-testid="library-manager-open"]');
+      // In the original bundle the Libraries button lives inside the code panel.
+      let button = document.querySelector('[data-testid="library-manager-open"]');
+      if (!button) {
+        const codeBtn = document.querySelector('[data-testid="code-toggle"]');
+        if (codeBtn && !codeBtn.classList.contains("is-pressed")) codeBtn.click();
+        button = document.querySelector('[data-testid="library-manager-open"]');
+      }
       if (!button) return { skipped: "no library-manager-open button" };
       button.click();
       return { clicked: true };
