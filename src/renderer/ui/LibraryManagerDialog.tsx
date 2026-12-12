@@ -21,9 +21,16 @@ export interface LibraryManagerDialogProps {
 /**
  * Library manager. Lists the installed libraries and lets the user add or
  * remove them; the file system work happens in the main process.
+ *
+ * When a project is open the user can switch the target between their user
+ * library root and the project's own `libraries/` folder, so a library can be
+ * shared between sketches or kept private to one project.
  */
 export function LibraryManagerDialog({ open, onClose }: LibraryManagerDialogProps) {
   const [libraries, setLibraries] = useState<ManagedLibrary[]>([]);
+  const [target, setTarget] = useState<"user" | "project">("user");
+  const [projectFolder, setProjectFolder] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -38,6 +45,7 @@ export function LibraryManagerDialog({ open, onClose }: LibraryManagerDialogProp
     try {
       const listed = await (window as any).api.listLibraries();
       setLibraries(listed.libraries ?? []);
+      setProjectFolder(listed.projectFolder ?? null);
     } catch (error) {
       notify(
         "error",
@@ -57,10 +65,18 @@ export function LibraryManagerDialog({ open, onClose }: LibraryManagerDialogProp
     closeRef.current?.focus();
   }, [open]);
 
+  const visible = libraries.filter((library) => {
+    if (target === "project" && library.origin !== "project") return false;
+    if (target === "user" && library.origin === "project") return false;
+    const q = query.trim().toLowerCase();
+    if (q === "") return true;
+    return library.name.toLowerCase().includes(q);
+  });
+
   const install = async () => {
     setBusy(true);
     try {
-      const installed = await (window as any).api.installLibrary({ target: "user" });
+      const installed = await (window as any).api.installLibrary({ target });
       if (installed === null) return;
       notify("success", "Library installed", installed.name);
       await refresh();
@@ -97,7 +113,7 @@ export function LibraryManagerDialog({ open, onClose }: LibraryManagerDialogProp
 
   const reveal = async () => {
     try {
-      await (window as any).api.revealLibraries({ target: "user" });
+      await (window as any).api.revealLibraries({ target });
     } catch (error) {
       notify(
         "error",
@@ -142,12 +158,27 @@ export function LibraryManagerDialog({ open, onClose }: LibraryManagerDialogProp
           </button>
         </header>
 
-        <div style={{ display: "flex", gap: 8, padding: "16px 24px 0" }}>
+        <div style={{ display: "flex", gap: 8, padding: "12px 24px 0" }}>
+          <label style={targetLabelStyle}>
+            Target:
+            <select
+              data-testid="library-target"
+              value={target}
+              onChange={(event) => setTarget((event.target as HTMLSelectElement).value as "user" | "project")}
+              disabled={target === "project" && projectFolder === null}
+              style={targetSelectStyle}
+            >
+              <option value="user">User libraries</option>
+              <option value="project">
+                Project libraries{projectFolder === null ? " (open a project)" : ""}
+              </option>
+            </select>
+          </label>
           <button
             type="button"
             style={primaryButtonStyle}
             data-testid="library-install"
-            disabled={busy}
+            disabled={busy || (target === "project" && projectFolder === null)}
             onClick={() => void install()}
           >
             Install from .zip
@@ -163,13 +194,28 @@ export function LibraryManagerDialog({ open, onClose }: LibraryManagerDialogProp
           </button>
         </div>
 
+        <div style={{ padding: "0 24px" }}>
+          <input
+            type="search"
+            data-testid="library-search"
+            placeholder="Search libraries"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            style={searchStyle}
+          />
+        </div>
+
         <div style={{ padding: "12px 24px 20px", overflowY: "auto", maxHeight: "50vh" }}>
-          {libraries.length === 0 ? (
+          {visible.length === 0 ? (
             <p style={emptyStyle} data-testid="library-empty">
-              No libraries installed yet.
+              {query.trim() !== ""
+                ? `No library matches the search “${query}”.`
+                : target === "project" && projectFolder === null
+                  ? "Open a project to use project libraries."
+                  : "No libraries installed yet."}
             </p>
           ) : (
-            libraries.map((library) => (
+            visible.map((library) => (
               <div key={`${library.origin}:${library.folder}`} style={rowStyle}>
                 <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                   <span style={{ color: "#e8e8e8", fontWeight: 650 }}>{library.name}</span>
@@ -298,4 +344,30 @@ const rowStyle: React.CSSProperties = {
   borderBottom: "1px solid rgba(26, 59, 93, 0.6)",
 };
 
-export default LibraryManagerDialog;
+const targetLabelStyle: React.CSSProperties = {
+  color: "#a8c0db",
+  fontSize: 12,
+  fontWeight: 600,
+  marginRight: 8,
+  whiteSpace: "nowrap",
+};
+
+const targetSelectStyle: React.CSSProperties = {
+  background: "#071120",
+  border: "1px solid #203551",
+  color: "#edf5ff",
+  padding: "6px 10px",
+  borderRadius: 6,
+  fontSize: 12.5,
+  cursor: "pointer",
+};
+
+const searchStyle: React.CSSProperties = {
+  width: "100%",
+  padding: "7px 9px",
+  fontSize: 13,
+  color: "#edf5ff",
+  background: "#071120",
+  border: "1px solid #203551",
+  borderRadius: 8,
+};

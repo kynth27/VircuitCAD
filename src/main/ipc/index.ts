@@ -499,8 +499,7 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IpcChannels.compile, async (event, payload) => {
     const request = compileRequestSchema.parse(payload);
-    /* The renderer knows the project folder; fall back to the remembered one. */
-    return compileSketch(request.sketch, request.projectDir ?? projectFolderFor(event));
+    return compileSketch(request.sketch, projectFolderFor(event));
   });
 
   ipcMain.handle(IpcChannels.toolchainStatus, () => {

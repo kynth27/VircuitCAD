@@ -461,12 +461,6 @@ export const MAX_SKETCH_LENGTH = 200_000;
 /** Compile request payload. */
 export const compileRequestSchema = z.strictObject({
   sketch: z.string().max(MAX_SKETCH_LENGTH),
-  /**
-   * Folder that holds the project's `libraries/` directory. The renderer
-   * sends it when the project is known; otherwise the main process falls back
-   * to the folder remembered for the requesting window.
-   */
-  projectDir: z.string().min(1).optional(),
 });
 
 /** Diagnostic severity. */
