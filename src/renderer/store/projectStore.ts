@@ -18,6 +18,20 @@ interface ProjectState {
   markDirty: () => void;
 }
 
+/**
+ * Tells the main process whether this window holds unsaved work, so the
+ * close guard can ask before the window disappears.
+ */
+export function reportWindowState(): void {
+  const api = (window as any).api;
+  if (typeof api?.reportWindowState !== "function") return;
+  const state = useProjectStore.getState();
+  void api.reportWindowState({
+    dirty: state.isDirty,
+    name: state.currentProjectName ?? "untitled",
+  });
+}
+
 export const useProjectStore = create<ProjectState>()((set, get) => ({
   currentProjectPath: null,
   currentProjectName: null,
@@ -44,12 +58,14 @@ void loop() {
 `);
     useViewportStore.getState().reset();
     set({ currentProjectPath: null, currentProjectName: "untitled", isDirty: false });
+    reportWindowState();
   },
 
   openProject(path: string, project: CircuitDocument) {
     useCircuitStore.getState().replaceDocument(project);
     useViewportStore.getState().reset();
     set({ currentProjectPath: path, currentProjectName: project.name ?? "untitled", isDirty: false });
+    reportWindowState();
   },
 
   async saveProject(path?: string) {
@@ -71,6 +87,7 @@ void loop() {
     try {
       await (window as any).api.saveProject({ project, path: targetPath });
       set({ currentProjectPath: targetPath, isDirty: false });
+      reportWindowState();
       useNotificationStore.getState().add({ type: "success", message: "Project saved" });
       return targetPath;
     } catch (error) {
@@ -96,6 +113,7 @@ void loop() {
       const result = await (window as any).api.saveProject({ project, path: null });
       if (result?.path) {
         set({ currentProjectPath: result.path, isDirty: false });
+        reportWindowState();
         useNotificationStore.getState().add({ type: "success", message: "Project saved" });
         return result.path;
       }
@@ -108,10 +126,12 @@ void loop() {
 
   markClean() {
     set({ isDirty: false });
+    reportWindowState();
   },
 
   markDirty() {
     set({ isDirty: true });
+    reportWindowState();
   },
 }));
 

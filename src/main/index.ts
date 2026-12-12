@@ -2,9 +2,19 @@ import { app, BrowserWindow, session, shell, dialog, ipcMain } from "electron";
 import { join, dirname } from "node:path";
 import { existsSync } from "node:fs";
 import { APP_NAME } from "../shared/index.js";
+import { IpcChannels } from "../shared/ipc.js";
 import { registerIpcHandlers } from "./ipc/index.js";
 import { filePathFromArgs, LAUNCH_EXTENSIONS } from "./startup.js";
-import { queueLaunchPath, acceptOpenedFile, startRecoverySession, clearRecoveryMarker } from "./ipc/index.js";
+import {
+  queueLaunchPath,
+  acceptOpenedFile,
+  startRecoverySession,
+  clearRecoveryMarker,
+  queueWindowLaunchPath,
+  windowStateFor,
+  closeApprovedWindows,
+  handleWindowCloseRequest,
+} from "./ipc/index.js";
 
 const rendererUrl = process.env["ELECTRON_RENDERER_URL"];
 
@@ -73,7 +83,6 @@ function createWindow(launchPath: string | null = null): BrowserWindow {
     },
   });
   if (launchPath !== null) {
-    const { queueWindowLaunchPath } = require("./ipc/index.js");
     queueWindowLaunchPath(window, launchPath);
   }
   window.once("ready-to-show", () => {
@@ -84,15 +93,17 @@ function createWindow(launchPath: string | null = null): BrowserWindow {
     event.preventDefault();
   });
   if (isDevServer)
-    window.webContents.on("console-message", (details) => {
-      console.log(`[renderer:${details.level}] ${details.message}`);
-    });
+    window.webContents.on(
+      "console-message",
+      (_event: Electron.ConsoleMessageEvent, details: Electron.ConsoleMessageEvent) => {
+        console.log(`[renderer:${details.level}] ${details.message}`);
+      },
+    );
   if (isDevServer && rendererUrl !== void 0) window.loadURL(rendererUrl);
   else window.loadFile(join(__dirname, "../renderer/index.html"));
 
   /** VC-FILEOP-V2 close guard */
   window.on("close", (event) => {
-    const { windowStateFor, closeApprovedWindows, handleWindowCloseRequest } = require("./ipc/index.js");
     const state = windowStateFor(window.webContents);
     if (!state.dirty) return;
     if (closeApprovedWindows.has(window.webContents.id)) return;

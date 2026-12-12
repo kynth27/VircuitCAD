@@ -24,7 +24,6 @@ import {
   recentOpenRequestSchema,
   openPathRequestSchema,
   projectFileSchema,
-  type,
 } from "../../shared/index.js";
 import {
   compileSketch,
@@ -163,10 +162,13 @@ function rememberProjectFolder(webContents: Electron.WebContents, folder: string
 const windowStates = new Map<number, { dirty: boolean; name: string }>();
 
 /** Windows the user already agreed to close. */
-const closeApprovedWindows = new Set<number>();
+export const closeApprovedWindows = new Set<number>();
 
 /** Saves main asked a renderer to perform. */
-const pendingSaveRequests = new Map<number, { resolve: (value: { ok: boolean; reason?: string }) => void; timer: NodeJS.Timeout }>();
+export const pendingSaveRequests = new Map<
+  number,
+  { resolve: (value: { ok: boolean; reason?: string; answered?: boolean }) => void; timer: NodeJS.Timeout }
+>();
 
 /** Recovery copies waiting to be offered to a renderer. */
 const pendingRecoveries = new Map<number, unknown>();
@@ -174,13 +176,13 @@ const pendingRecoveries = new Map<number, unknown>();
 /** Recently opened documents, most recent first. */
 let recentEntries: Array<{ id: string; path: string; label: string }> = [];
 
-const SAVE_REQUEST_TIMEOUT_MS = 30000;
-const SAVE_REQUEST_FALLBACK_MS = 10000;
+export const SAVE_REQUEST_TIMEOUT_MS = 30000;
+export const SAVE_REQUEST_FALLBACK_MS = 10000;
 const RECENT_MAX = 10;
 const RECENT_FILE_NAME = "recent.json";
 const RECOVERY_DIR_NAME = "recovery";
 
-function windowStateFor(sender: Electron.WebContents): { dirty: boolean; name: string } {
+export function windowStateFor(sender: Electron.WebContents): { dirty: boolean; name: string } {
   return windowStates.get(sender.id) ?? { dirty: false, name: "" };
 }
 
@@ -209,7 +211,7 @@ async function writeRecoveryFile(sender: Electron.WebContents, record: unknown):
   );
 }
 
-async function deleteRecoveryFile(sender: Electron.WebContents): Promise<void> {
+export async function deleteRecoveryFile(sender: Electron.WebContents): Promise<void> {
   const { rm } = await import("node:fs/promises");
   await rm(await recoveryFileFor(sender), { force: true }).catch(() => {});
 }
@@ -302,7 +304,10 @@ async function rememberRecentFile(path: string): Promise<void> {
 }
 
 /** The shared Save / Don't Save / Cancel question. */
-async function showDiscardDialog(window: BrowserWindow | null, name: string): Promise<"save" | "discard" | "cancel"> {
+export async function showDiscardDialog(
+  window: BrowserWindow | null,
+  name: string,
+): Promise<"save" | "discard" | "cancel"> {
   const options = {
     type: "question" as const,
     buttons: ["Save", "Don't Save", "Cancel"],
@@ -321,7 +326,7 @@ async function showDiscardDialog(window: BrowserWindow | null, name: string): Pr
   return "cancel";
 }
 
-async function showMessageBox(window: BrowserWindow | null, message: string): Promise<void> {
+export async function showMessageBox(window: BrowserWindow | null, message: string): Promise<void> {
   const options = {
     type: "error" as const,
     buttons: ["OK"],
@@ -331,6 +336,73 @@ async function showMessageBox(window: BrowserWindow | null, message: string): Pr
   };
   if (window) await dialog.showMessageBox(window, options);
   else await dialog.showMessageBox(options);
+}
+
+/* VC-FILEOP-V2 close request */
+/**
+ * Asks the renderer to save, waits for the answer and reports whether the
+ * window may close. A renderer that stays silent falls back to the native
+ * question so the work is never lost silently.
+ */
+function requestRendererSave(
+  window: BrowserWindow,
+  state: { dirty: boolean; name: string },
+): Promise<{ ok: boolean; reason?: string }> {
+  return new Promise((resolve) => {
+    const id = window.webContents.id;
+    let settled = false;
+    const timers: { timeout?: NodeJS.Timeout; fallback?: NodeJS.Timeout } = {};
+    const finish = (result: { ok: boolean; reason?: string }) => {
+      if (settled) return;
+      settled = true;
+      if (timers.timeout !== undefined) clearTimeout(timers.timeout);
+      if (timers.fallback !== undefined) clearTimeout(timers.fallback);
+      pendingSaveRequests.delete(id);
+      resolve(result);
+    };
+    timers.timeout = setTimeout(
+      () => finish({ ok: false, reason: "timeout" }),
+      SAVE_REQUEST_TIMEOUT_MS,
+    );
+    timers.fallback = setTimeout(() => {
+      void (async () => {
+        const choice = await showDiscardDialog(window, state.name);
+        if (choice === "discard") {
+          finish({ ok: true, reason: "fallback-discard" });
+          return;
+        }
+        if (choice === "save") {
+          await showMessageBox(
+            window,
+            "VircuitCAD could not save this project automatically. Save it from the File menu before closing.",
+          );
+        }
+        finish({ ok: false, reason: "fallback-" + choice });
+      })();
+    }, SAVE_REQUEST_FALLBACK_MS);
+    pendingSaveRequests.set(id, { resolve: finish, timer: timers.timeout! });
+    window.webContents.send(IpcChannels.requestSave, {});
+  });
+}
+
+/**
+ * Holds the window open while the user decides what to do with unsaved work,
+ * then lets it close once the answer is known.
+ */
+export async function handleWindowCloseRequest(
+  window: BrowserWindow,
+  state: { dirty: boolean; name: string },
+): Promise<void> {
+  const choice = await showDiscardDialog(window, state.name);
+  if (choice === "cancel") return;
+  if (choice === "save") {
+    const result = await requestRendererSave(window, state);
+    if (!result.ok) return;
+  } else {
+    await deleteRecoveryFile(window.webContents);
+  }
+  closeApprovedWindows.add(window.webContents.id);
+  window.close();
 }
 
 /** Reads an OS-supplied path in main, then hands the parsed result to the renderer. */
@@ -356,6 +428,8 @@ const WINDOWS_RESERVED_NAMES = /^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])$/i;
 function safeBaseName(name: string, fallback: string): string {
   let cleaned = String(name)
     .replace(/[<>:"/\\|?*]/g, "-")
+    // Control characters are not allowed in a file name on any platform.
+    // eslint-disable-next-line no-control-regex
     .replace(/[\u0000-\u001f\u007f]/g, "-")
     .replace(/[. ]+$/g, "")
     .trim()
@@ -425,7 +499,8 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IpcChannels.compile, async (event, payload) => {
     const request = compileRequestSchema.parse(payload);
-    return compileSketch(request.sketch, projectFolderFor(event));
+    /* The renderer knows the project folder; fall back to the remembered one. */
+    return compileSketch(request.sketch, request.projectDir ?? projectFolderFor(event));
   });
 
   ipcMain.handle(IpcChannels.toolchainStatus, () => {

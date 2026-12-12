@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { readdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { openFile } from "./projectFiles.js";
-import { SAMPLE_NAME_PATTERN, sampleLabel, type } from "../../shared/index.js";
+import { SAMPLE_NAME_PATTERN, sampleLabel } from "../../shared/index.js";
 
 /**
  * Shipped example projects. They live outside the app bundle so the installer

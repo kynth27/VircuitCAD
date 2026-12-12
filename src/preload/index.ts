@@ -73,7 +73,7 @@ contextBridge.exposeInMainWorld("api", {
   openPath(request: { path: string }) {
     return ipcRenderer.invoke(IpcChannels.openPath, request);
   },
-  onSaveRequested(listener: () => void) {
+  onSaveRequested(listener: (payload?: unknown) => void) {
     const handler = (_event: unknown, payload: unknown) => listener(payload);
     ipcRenderer.on(IpcChannels.requestSave, handler);
     return () => ipcRenderer.removeListener(IpcChannels.requestSave, handler);
