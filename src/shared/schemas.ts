@@ -787,8 +787,10 @@ export const PNG_DATA_URL = PNG_DATA_URL_PATTERN;
 export const PDF_BASE64_PATTERN = /^[A-Za-z0-9+/=]+$/;
 export const PDF_BASE64 = PDF_BASE64_PATTERN;
 
-export const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
-export const PDF_SIGNATURE = Buffer.from("%PDF-", "ascii");
+/** PNG file signature bytes */
+export const PNG_SIGNATURE = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
+/** PDF file signature bytes */
+export const PDF_SIGNATURE = new Uint8Array([37, 80, 68, 70, 45]); // "%PDF-"
 
 export const MAX_FILE_BYTES = 4194304;
 export const MAX_PNG_BYTES = 33554432;
