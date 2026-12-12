@@ -4,6 +4,7 @@ import { applyStoredTheme } from "./store/themeStore";
 import { CircuitCanvas } from "./canvas/CircuitCanvas";
 import { CanvasToolbar } from "./ui/CanvasToolbar";
 import { CodePanel } from "./ui/CodePanel";
+import { LibraryManagerDialog } from "./ui/LibraryManagerDialog";
 import { InspectorPanel } from "./ui/InspectorPanel";
 import { NotificationCenter } from "./ui/NotificationCenter";
 import { OnboardingTour } from "./ui/OnboardingTour";
@@ -24,6 +25,7 @@ function App() {
   });
   const [activeRightTab, setActiveRightTab] = useState<"inspect" | "library" | "serial">("inspect");
   const [showLibrary, setShowLibrary] = useState(false);
+  const [librariesOpen, setLibrariesOpen] = useState(false);
 
   const { theme, toggle } = useThemeStore();
   const { start, stop, status } = useSimStore();
@@ -233,6 +235,14 @@ function App() {
               <button onClick={status === "running" ? stop : start} disabled={phase !== "succeeded"} style={primaryButtonStyle}>
                 <Icon name={status === "running" ? "stop" : "play"} /> {status === "running" ? "Stop" : "Simulate"}
               </button>
+              <button
+                onClick={() => setLibrariesOpen(true)}
+                title="Install and remove code libraries"
+                data-testid="library-manager-open"
+                style={primaryButtonStyle}
+              >
+                <Icon name="library" /> Libraries
+              </button>
             </div>
           </div>
           <CodePanel />
@@ -261,6 +271,10 @@ function App() {
       {/* Overlays */}
       <NotificationCenter />
       <OnboardingTour />
+      <LibraryManagerDialog
+        open={librariesOpen}
+        onClose={() => setLibrariesOpen(false)}
+      />
     </div>
   );
 }

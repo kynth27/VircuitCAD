@@ -180,7 +180,7 @@ const PATHS = {
   ),
 };
 
-export function Icon({ name }: { name: keyof typeof PATHS }) {
+export function Icon({ name, style }: { name: keyof typeof PATHS; style?: React.CSSProperties }) {
   return (
     <svg
       className="cb-icon"
@@ -192,6 +192,7 @@ export function Icon({ name }: { name: keyof typeof PATHS }) {
       strokeWidth="1.6"
       strokeLinecap="round"
       strokeLinejoin="round"
+      style={style}
       aria-hidden="true"
       focusable="false"
     >

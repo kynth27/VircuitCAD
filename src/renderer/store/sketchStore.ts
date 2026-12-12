@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { useProjectStore } from "./projectStore.js";
 
 const DEFAULT_SKETCH = `// VircuitCAD — Arduino sketch
 int ledPin = 13;
@@ -86,7 +87,17 @@ export const useSketchStore = create<SketchState>()((set, get) => ({
     const source = get().source;
     let result;
     try {
-      result = await (window as any).api.compile({ sketch: source });
+      /* The project folder lets the compiler see `<project>/libraries/`. */
+      const projectPath = useProjectStore.getState().currentProjectPath;
+      const separator = Math.max(
+        projectPath === null ? -1 : projectPath.lastIndexOf("/"),
+        projectPath === null ? -1 : projectPath.lastIndexOf("\\"),
+      );
+      result = await (window as any).api.compile({
+        sketch: source,
+        projectDir:
+          separator <= 0 ? undefined : projectPath!.slice(0, separator),
+      });
     } catch (error) {
       set({
         phase: "failed",
