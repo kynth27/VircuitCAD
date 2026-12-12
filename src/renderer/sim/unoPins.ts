@@ -402,3 +402,49 @@ export const BREADBOARD_COLUMN_PITCH = 10;
 export const SEVEN_SEGMENT_PITCH = (SEVEN_SEGMENT_PITCH_MM / PUSH_BUTTON_PITCH_MM) * BREADBOARD_COLUMN_PITCH;
 export const SEVEN_SEGMENT_IDLE_RING_PITCHES = 0.28;
 export const SEVEN_SEGMENT_ACTIVE_RING_PITCHES = 0.55;
+
+/** Pin key: "partId:pinId". */
+export function pinKey(ref: { partId: string; pinId: string }): string {
+  return `${ref.partId}:${ref.pinId}`;
+}
+
+/** Board pin specs: maps the part's pin id to its port/bit and kind. */
+export const UNO_PIN_SPECS: Record<string, { kind: "io" | "vcc" | "gnd"; port?: "B" | "C" | "D"; bit?: number; volts?: number }> = {
+  "0": { kind: "io", port: "D", bit: 0 },
+  "1": { kind: "io", port: "D", bit: 1 },
+  "2": { kind: "io", port: "D", bit: 2 },
+  "3": { kind: "io", port: "D", bit: 3 },
+  "4": { kind: "io", port: "D", bit: 4 },
+  "5": { kind: "io", port: "D", bit: 5 },
+  "6": { kind: "io", port: "D", bit: 6 },
+  "7": { kind: "io", port: "D", bit: 7 },
+  "8": { kind: "io", port: "B", bit: 0 },
+  "9": { kind: "io", port: "B", bit: 1 },
+  "10": { kind: "io", port: "B", bit: 2 },
+  "11": { kind: "io", port: "B", bit: 3 },
+  "12": { kind: "io", port: "B", bit: 4 },
+  "13": { kind: "io", port: "B", bit: 5 },
+  a0: { kind: "io", port: "C", bit: 0 },
+  a1: { kind: "io", port: "C", bit: 1 },
+  a2: { kind: "io", port: "C", bit: 2 },
+  a3: { kind: "io", port: "C", bit: 3 },
+  a4: { kind: "io", port: "C", bit: 4 },
+  a5: { kind: "io", port: "C", bit: 5 },
+  sda: { kind: "io", port: "C", bit: 4 },
+  scl: { kind: "io", port: "C", bit: 5 },
+  gnd1: { kind: "gnd" },
+  gnd2: { kind: "gnd" },
+  "5v": { kind: "vcc", volts: 5 },
+  "3v3": { kind: "vcc", volts: 3.3 },
+  rst: { kind: "io", port: "D", bit: 0 },
+  io: { kind: "io", port: "D", bit: 0 },
+  vin: { kind: "vcc", volts: 5 },
+};
+
+/** Digital pins the simulator can drive high/low. */
+export const UNO_IO_PIN_IDS = Object.keys(UNO_PIN_SPECS).filter((pid) => UNO_PIN_SPECS[pid].kind === "io");
+
+/** Look up the spec for a board pin id. */
+export function unoPinSpec(pinId: string): { kind: "io" | "vcc" | "gnd"; port?: "B" | "C" | "D"; bit?: number; volts?: number } | undefined {
+  return UNO_PIN_SPECS[pinId];
+}
