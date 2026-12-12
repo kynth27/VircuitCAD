@@ -1,0 +1,12 @@
+# The AVR toolchain is vendored in the repository so a clone can compile
+# immediately. These are compiler binaries, core libraries and Arduino core
+# sources — they must be checked out byte for byte.
+#
+# `text=auto` on its own would let Git's eol handling rewrite LF files to
+# CRLF on Windows, which breaks the GCC shell scripts and the Makefiles in
+# the Arduino core. Marking the whole tree as binary disables every
+# conversion.
+resources/toolchain/** -text
+
+# Same treatment for the Windows toolchain that ships beside it.
+resources/win/** -text

@@ -1,0 +1,8 @@
+{
+  "platform": "linux",
+  "avrGcc": "avr-g++ (GCC) 7.3.0",
+  "avrLibc": "2.0.0",
+  "binutils": "2.26",
+  "arduinoCore": "1.8.7",
+  "board": "uno"
+}

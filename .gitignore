@@ -24,8 +24,9 @@ npm-debug.log*
 .env
 .env.local
 
-# Toolchain (downloaded separately)
-resources/toolchain/
+# The AVR toolchain is vendored in resources/toolchain/ and tracked in git,
+# so a fresh clone can compile without running `npm run fetch-toolchain`.
+# See .gitattributes — these files must never be line-ending converted.
 
 # Cache
 .cache/
