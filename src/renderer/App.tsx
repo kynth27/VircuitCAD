@@ -27,13 +27,36 @@ function App() {
   const [librariesOpen, setLibrariesOpen] = useState(false);
 
   const { theme, toggle } = useThemeStore();
-  const { start, stop, status } = useSimStore();
+  const { start, stop, status, error: simError, errorStack: simErrorStack } = useSimStore();
   const { build, phase } = useSketchStore();
   const { newProject, saveProject, currentProjectName } = useProjectStore();
   const { addPart } = useCircuitStore();
 
   useEffect(() => {
     applyStoredTheme();
+  }, []);
+
+  /**
+   * VC-FILEOP-V2: the main process holds the window open while the user
+   * decides what to do with unsaved work. It asks the renderer to save and
+   * waits for the answer.
+   */
+  useEffect(() => {
+    const api = (window as any).api;
+    const stopSaveRequested =
+      typeof api?.onSaveRequested === "function"
+        ? api.onSaveRequested(async () => {
+            try {
+              const saved = await useProjectStore.getState().saveProject();
+              await api.saveResult({ ok: saved !== null });
+            } catch (error) {
+              await api.saveResult({ ok: false });
+            }
+          })
+        : () => {};
+    return () => {
+      if (typeof stopSaveRequested === "function") stopSaveRequested();
+    };
   }, []);
 
   const handleNewProject = () => {
@@ -83,17 +106,17 @@ function App() {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button onClick={handleNewProject} title="New Project (Ctrl+N)" style={iconButtonStyle}>
+          <button onClick={handleNewProject} title="New Project (Ctrl+N)" data-testid="file-new" style={iconButtonStyle}>
             <Icon name="file" />
           </button>
-          <button onClick={handleSaveProject} title="Save (Ctrl+S)" style={iconButtonStyle}>
+          <button onClick={handleSaveProject} title="Save (Ctrl+S)" data-testid="file-save" style={iconButtonStyle}>
             <Icon name="save" />
           </button>
-          <button onClick={handleSaveProjectAs} title="Save As" style={iconButtonStyle}>
+          <button onClick={handleSaveProjectAs} title="Save As" data-testid="file-save-as" style={iconButtonStyle}>
             <Icon name="export" />
           </button>
           <div style={{ width: 1, height: 20, background: "#1a3b5d" }} />
-          <button onClick={() => toggle()} title="Toggle Theme" style={iconButtonStyle}>
+          <button onClick={() => toggle()} title="Toggle Theme" data-testid="theme-toggle" style={iconButtonStyle}>
             <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
           <button onClick={() => {}} title="Settings" style={iconButtonStyle}>
@@ -108,6 +131,7 @@ function App() {
         <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
           {/* Left: Canvas + Parts Panel */}
           <div
+            data-testid="part-drawer"
             style={{
               width: layout.leftWidth,
               minWidth: 240,
@@ -164,6 +188,7 @@ function App() {
 
           {/* Right Panel: Inspector / Serial / Library */}
           <div
+            data-testid="serial-drawer"
             style={{
               width: layout.rightWidth,
               minWidth: 280,
@@ -202,6 +227,7 @@ function App() {
 
         {/* Bottom: Code Panel */}
         <div
+          data-testid="code-panel"
           style={{
             height: layout.bottomHeight,
             minHeight: 120,
@@ -216,6 +242,7 @@ function App() {
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <span style={{ fontWeight: 600, fontSize: 13 }}>Sketch</span>
               <span
+                data-testid="build-status"
                 style={{
                   fontSize: 11,
                   padding: "2px 6px",
@@ -228,10 +255,18 @@ function App() {
               </span>
             </div>
             <div style={{ display: "flex", gap: 4 }}>
-              <button onClick={build} disabled={phase === "building"} style={primaryButtonStyle}>
+              <button onClick={build} disabled={phase === "building"} data-testid="build-button" style={primaryButtonStyle}>
                 <Icon name={phase === "building" ? "pause" : "play"} /> Build
               </button>
-              <button onClick={status === "running" ? stop : start} disabled={phase !== "succeeded"} style={primaryButtonStyle}>
+              <button
+                onClick={status === "running" ? stop : start}
+                disabled={phase !== "succeeded"}
+                data-testid="sim-button"
+                data-sim-status={status}
+                data-sim-error={simError ?? ""}
+                data-sim-stack={simErrorStack ?? ""}
+                style={primaryButtonStyle}
+              >
                 <Icon name={status === "running" ? "stop" : "play"} /> {status === "running" ? "Stop" : "Simulate"}
               </button>
               <button
@@ -292,6 +327,7 @@ function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) => v
       <input
         type="text"
         placeholder="Search parts..."
+        data-testid="parts-search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         style={{
@@ -354,6 +390,7 @@ function LibraryPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) =>
       <input
         type="text"
         placeholder="Search library..."
+        data-testid="library-search"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         style={{
@@ -395,7 +432,7 @@ function LibraryPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) =>
 // Serial Panel
 function SerialPanel() {
   return (
-    <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8, height: "100%" }}>
+    <div data-testid="serial-monitor" style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8, height: "100%" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Serial Monitor</h3>
         <select

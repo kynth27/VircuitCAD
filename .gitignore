@@ -30,3 +30,6 @@ npm-debug.log*
 
 # Cache
 .cache/
+
+# Diagnostic reports and the throw-away profile the harness writes
+diagnostics/
