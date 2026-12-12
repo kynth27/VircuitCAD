@@ -41,17 +41,6 @@ const CIRCUIT_LAYER_SPEC = {
   simulationEffects: 9,
 };
 
-function refsEqual(a: { partId: string; pinId: string } | null, b: { partId: string; pinId: string } | null): boolean {
-  return (
-    a !== null &&
-    a !== undefined &&
-    b !== null &&
-    b !== undefined &&
-    a.partId === b.partId &&
-    a.pinId === b.pinId
-  );
-}
-
 function addBendAnchor(points: { x: number; y: number }[]): { x: number; y: number } | null {
   let anchor = null;
   let longest = -1;
