@@ -2,6 +2,8 @@ import { useViewportStore } from "../store/viewportStore.js";
 import { useCircuitStore } from "../store/circuitStore.js";
 import { Icon } from "./Icon.tsx";
 
+const DEFAULT_NOTE_TEXT = "New note";
+
 export function CanvasToolbar() {
   const viewport = useViewportStore((state) => state.viewport);
   const zoomBy = useViewportStore((state) => state.zoomBy);
@@ -11,97 +13,145 @@ export function CanvasToolbar() {
   const canRedo = useCircuitStore((state) => state.canRedo);
   const undo = useCircuitStore((state) => state.undo);
   const redo = useCircuitStore((state) => state.redo);
+  const rotateSelected = useCircuitStore((state) => state.rotateSelected);
+  const flipSelected = useCircuitStore((state) => state.flipSelected);
+  const addNote = useCircuitStore((state) => state.addNote);
+  const duplicateSelected = useCircuitStore((state) => state.duplicateSelected);
+  const removeSelected = useCircuitStore((state) => state.removeSelected);
+  const selectedPartIds = useCircuitStore((state) => state.selectedPartIds);
+  const selectedWireId = useCircuitStore((state) => state.selectedWireId);
+  const selectedNoteId = useCircuitStore((state) => state.selectedNoteId);
+
+  const hasParts = selectedPartIds.length > 0;
+  const hasWire = selectedWireId !== null;
+  const hasNote = selectedNoteId !== null;
+  const hasSelection = hasParts || hasWire || hasNote;
 
   return (
     <div
+      className="cb-canvas-toolbar"
       data-testid="canvas-toolbar"
-      style={{
-        position: "absolute",
-        top: 12,
-        left: 12,
-        display: "flex",
-        flexDirection: "column",
-        gap: 4,
-        background: "rgba(5, 13, 26, 0.9)",
-        border: "1px solid #1a3b5d",
-        borderRadius: 8,
-        padding: 8,
-        backdropFilter: "blur(8px)",
-        zIndex: 100,
-      }}
+      role="toolbar"
     >
-      <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        <button
-          onClick={() => zoomBy(1.2)}
-          disabled={viewport.scale >= 4}
-          title="Zoom In (Ctrl+Scroll)"
-          data-testid="zoom-in"
-          style={toolbarButtonStyle}
-        >
-          <Icon name="zoom-in" />
-        </button>
-        <button
-          onClick={() => zoomBy(1 / 1.2)}
-          disabled={viewport.scale <= 0.1}
-          title="Zoom Out (Ctrl+Scroll)"
-          data-testid="zoom-out"
-          style={toolbarButtonStyle}
-        >
-          <Icon name="zoom-out" />
-        </button>
-        <button
-          onClick={fitToContent}
-          title="Fit to Content (F)"
-          data-testid="zoom-fit"
-          style={toolbarButtonStyle}
-        >
-          <Icon name="fit" />
-        </button>
-        <button
-          onClick={() => zoomTo(1)}
-          title="Reset Zoom (100%)"
-          data-testid="zoom-level"
-          style={toolbarButtonStyle}
-        >
-          <Icon name="zoom-out" />
-        </button>
-      </div>
-
-      <div style={{ borderTop: "1px solid #1a3b5d", marginTop: 4, paddingTop: 4, display: "flex", flexDirection: "column", gap: 2 }}>
-        <button
-          onClick={undo}
-          disabled={!canUndo}
-          title="Undo (Ctrl+Z)"
-          data-testid="undo"
-          style={toolbarButtonStyle}
-        >
-          <Icon name="undo" />
-        </button>
-        <button
-          onClick={redo}
-          disabled={!canRedo}
-          title="Redo (Ctrl+Shift+Z)"
-          data-testid="redo"
-          style={toolbarButtonStyle}
-        >
-          <Icon name="redo" />
-        </button>
-      </div>
+      <button
+        type="button"
+        className="cb-tool"
+        title="Zoom out"
+        aria-label="Zoom out"
+        data-testid="zoom-out"
+        onClick={() => zoomBy(1 / 1.2)}
+      >
+        <Icon name="zoom-out" />
+      </button>
+      <button
+        type="button"
+        className="cb-tool cb-tool-wide"
+        title="Reset zoom to 100%"
+        data-testid="zoom-level"
+        onClick={() => zoomTo(1)}
+      >
+        {Math.round(viewport.scale * 100)}%
+      </button>
+      <button
+        type="button"
+        className="cb-tool"
+        title="Zoom in"
+        aria-label="Zoom in"
+        data-testid="zoom-in"
+        onClick={() => zoomBy(1.2)}
+      >
+        <Icon name="zoom-in" />
+      </button>
+      <button
+        type="button"
+        className="cb-tool"
+        title="Fit the circuit to the window"
+        aria-label="Fit the circuit to the window"
+        data-testid="zoom-fit"
+        onClick={fitToContent}
+      >
+        <Icon name="fit" />
+      </button>
+      <span className="cb-toolbar-divider" />
+      <button
+        type="button"
+        className="cb-tool"
+        title="Undo (Ctrl+Z)"
+        aria-label="Undo"
+        data-testid="undo"
+        disabled={!canUndo}
+        onClick={undo}
+      >
+        <Icon name="undo" />
+      </button>
+      <button
+        type="button"
+        className="cb-tool"
+        title="Redo (Ctrl+Y)"
+        aria-label="Redo"
+        data-testid="redo"
+        disabled={!canRedo}
+        onClick={redo}
+      >
+        <Icon name="redo" />
+      </button>
+      <span className="cb-toolbar-divider" />
+      <button
+        type="button"
+        className="cb-tool"
+        title="Rotate 90° (R)"
+        aria-label="Rotate 90 degrees"
+        data-testid="rotate"
+        disabled={!hasParts}
+        onClick={rotateSelected}
+      >
+        <Icon name="rotate" />
+      </button>
+      <button
+        type="button"
+        className="cb-tool"
+        title="Flip horizontally (Shift+click for vertical)"
+        aria-label="Flip horizontally"
+        data-testid="flip"
+        disabled={!hasParts}
+        onClick={(event) => flipSelected(event.shiftKey ? "vertical" : "horizontal")}
+      >
+        <Icon name="flip" />
+      </button>
+      <button
+        type="button"
+        className="cb-tool"
+        title="Add note (N)"
+        aria-label="Add note"
+        data-testid="notes"
+        onClick={() => addNote(DEFAULT_NOTE_TEXT, { x: 100, y: 100 })}
+      >
+        <Icon name="note" />
+      </button>
+      <button
+        type="button"
+        className="cb-tool"
+        title="Duplicate (Ctrl+D)"
+        aria-label="Duplicate"
+        data-testid="duplicate"
+        disabled={!hasParts}
+        onClick={duplicateSelected}
+      >
+        <Icon name="duplicate" />
+      </button>
+      <button
+        type="button"
+        className="cb-tool cb-tool-danger"
+        title="Delete (Del)"
+        aria-label="Delete"
+        data-testid="delete"
+        disabled={!hasSelection}
+        onClick={removeSelected}
+      >
+        <Icon name="trash" />
+      </button>
     </div>
   );
 }
-
-const toolbarButtonStyle: React.CSSProperties = {
-  background: "transparent",
-  border: "none",
-  color: "#e8e8e8",
-  padding: "6px 8px",
-  borderRadius: 4,
-  cursor: "pointer",
-  display: "flex",
-  alignItems: "center",
-  justifyContent: "center",
-  transition: "background 0.15s, color 0.15s",
-};
 
 export default CanvasToolbar;
