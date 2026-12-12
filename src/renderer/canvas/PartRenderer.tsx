@@ -1,7 +1,8 @@
 import { Group, Rect, Circle, Line, Text, RegularPolygon, Star, Ring, Path } from "react-konva";
 import { definitionOf, allDefinitions, type PartDefinition } from "../parts/definitions.js";
 import { LED_COLORS, LED_DRAWING, mixRgbGlow, PART_BODY_FILL, PART_BODY_STROKE } from "../parts/partColors.js";
-import { resistorBands, resistorBandSpec, RESISTOR_PITCH, BREADBOARD_COLUMN_PITCH, BREADBOARD_ROW_PITCH } from "../parts/resistorBands.js";
+import { resistorBands, resistorBandSpec } from "../parts/resistorBands.js";
+import { RESISTOR_PITCH, BREADBOARD_COLUMN_PITCH, BREADBOARD_ROW_PITCH } from "../parts/definitions.js";
 import { pinWorldPosition, effectivePin } from "./geometry.js";
 import { SEVEN_SEGMENT_PITCH, SEVEN_SEGMENT_IDLE_RING_PITCHES, SEVEN_SEGMENT_ACTIVE_RING_PITCHES, LCD_FONT_CHARSET } from "../sim/unoPins.js";
 

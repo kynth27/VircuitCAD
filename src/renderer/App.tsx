@@ -1,20 +1,20 @@
 import React, { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
-import { applyStoredTheme } from "../store/themeStore.js";
-import { CircuitCanvas } from "../canvas/CircuitCanvas.tsx";
-import { CanvasToolbar } from "./CanvasToolbar.tsx";
-import { CodePanel } from "./CodePanel.tsx";
-import { InspectorPanel } from "./InspectorPanel.tsx";
-import { NotificationCenter } from "./NotificationCenter.tsx";
-import { OnboardingTour } from "./OnboardingTour.tsx";
-import { Icon } from "./Icon.tsx";
-import { useThemeStore } from "../store/themeStore.js";
-import { useViewportStore } from "../store/viewportStore.js";
-import { useSimStore } from "../store/simStore.js";
-import { useSketchStore } from "../store/sketchStore.js";
-import { useProjectStore } from "../store/projectStore.js";
-import { useCircuitStore } from "../store/circuitStore.js";
-import { allDefinitions, categories } from "../parts/definitions.js";
+import { applyStoredTheme } from "./store/themeStore";
+import { CircuitCanvas } from "./canvas/CircuitCanvas";
+import { CanvasToolbar } from "./ui/CanvasToolbar";
+import { CodePanel } from "./ui/CodePanel";
+import { InspectorPanel } from "./ui/InspectorPanel";
+import { NotificationCenter } from "./ui/NotificationCenter";
+import { OnboardingTour } from "./ui/OnboardingTour";
+import { Icon } from "./ui/Icon";
+import { useThemeStore } from "./store/themeStore";
+import { useViewportStore } from "./store/viewportStore";
+import { useSimStore } from "./store/simStore";
+import { useSketchStore } from "./store/sketchStore";
+import { useProjectStore } from "./store/projectStore";
+import { useCircuitStore } from "./store/circuitStore";
+import { allDefinitions, categories } from "./parts/definitions";
 
 function App() {
   const [layout, setLayout] = useState<{ leftWidth: number; rightWidth: number; bottomHeight: number }>({
@@ -185,9 +185,9 @@ function App() {
                     borderBottom: activeRightTab === tab ? "2px solid #ffc928" : "none",
                   }}
                 >
-                  {tab === "inspect" && <Icon name="note" style={{ marginRight: 4 }} /> Inspect}
-                  {tab === "library" && <Icon name="library" style={{ marginRight: 4 }} /> Library}
-                  {tab === "serial" && <Icon name="terminal" style={{ marginRight: 4 }} /> Serial}
+                  {tab === "inspect" && <> <Icon name="note" style={{ marginRight: 4 }} /> Inspect </>}
+                  {tab === "library" && <> <Icon name="library" style={{ marginRight: 4 }} /> Library </>}
+                  {tab === "serial" && <> <Icon name="terminal" style={{ marginRight: 4 }} /> Serial </>}
                 </button>
               ))}
             </div>

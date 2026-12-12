@@ -177,49 +177,50 @@ export function CircuitCanvas() {
     const layers: Array<{ key: string; zIndex: number; children: any[] }> = [];
 
     // Background grid
+    const step = gridStepFor(viewport.scale);
+    const gridColor = dark ? GRID_COLOR : "#1a3a5c";
+    const axisColor = dark ? GRID_AXIS_COLOR : "#2a5a7c";
+    const gridLines: any[] = [];
+    const startX = Math.floor((-viewport.offsetX) / (step * viewport.scale)) * step;
+    const endX = startX + size.width / viewport.scale + step;
+    const startY = Math.floor((-viewport.offsetY) / (step * viewport.scale)) * step;
+    const endY = startY + size.height / viewport.scale + step;
+
+    for (let x = startX; x <= endX; x += step) {
+      const color = x === 0 ? axisColor : gridColor;
+      gridLines.push(
+        <Line
+          key={`v-${x}`}
+          points={[x, startY, x, endY]}
+          stroke={color}
+          strokeWidth={1 / viewport.scale}
+          listening={false}
+        />
+      );
+    }
+    for (let y = startY; y <= endY; y += step) {
+      const color = y === 0 ? axisColor : gridColor;
+      gridLines.push(
+        <Line
+          key={`h-${y}`}
+          points={[startX, y, endX, y]}
+          stroke={color}
+          strokeWidth={1 / viewport.scale}
+          listening={false}
+        />
+      );
+    }
+
+    // Background grid
     layers.push({
       key: "background",
       zIndex: CIRCUIT_LAYER_SPEC.background,
       children: [
         <Group key="grid">
-          {(() => {
-            const step = gridStepFor(viewport.scale);
-            const gridColor = dark ? GRID_COLOR : "#1a3a5c";
-            const axisColor = dark ? GRID_AXIS_COLOR : "#2a5a7c";
-            const lines: any[] = [];
-            const startX = Math.floor((-viewport.offsetX) / (step * viewport.scale)) * step;
-            const endX = startX + size.width / viewport.scale + step;
-            const startY = Math.floor((-viewport.offsetY) / (step * viewport.scale)) * step;
-            const endY = startY + size.height / viewport.scale + step;
-
-            for (let x = startX; x <= endX; x += step) {
-              const color = x === 0 ? axisColor : gridColor;
-              lines.push(
-                <Line
-                  key={`v-${x}`}
-                  points={[x, startY, x, endY]}
-                  stroke={color}
-                  strokeWidth={1 / viewport.scale}
-                  listening={false}
-                />
-              );
-            }
-            for (let y = startY; y <= endY; y += step) {
-              const color = y === 0 ? axisColor : gridColor;
-              lines.push(
-                <Line
-                  key={`h-${y}`}
-                  points={[startX, y, endX, y]}
-                  stroke={color}
-                  strokeWidth={1 / viewport.scale}
-                  listening={false}
-                />
-              );
-            }
-            return lines;
-          })(),
-        ],
-      });
+          {gridLines}
+        </Group>,
+      ],
+    });
 
     // Boards (breadboards, Arduino, etc.)
     const boardParts = document.parts.filter((part) => BOARD_PART_TYPES.has(part.type));

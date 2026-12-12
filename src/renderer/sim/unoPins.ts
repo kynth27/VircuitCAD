@@ -420,3 +420,11 @@ export function feedLcdBackpack(display: any, byte: number) {
   display.lastEnable = enable;
   display.backlight = (byte & 8) !== 0;
 }
+
+/** Seven-segment display pitch and geometry constants */
+export const SEVEN_SEGMENT_PITCH_MM = 2.54;
+export const PUSH_BUTTON_PITCH_MM = 2.54;
+export const BREADBOARD_COLUMN_PITCH = 10;
+export const SEVEN_SEGMENT_PITCH = (SEVEN_SEGMENT_PITCH_MM / PUSH_BUTTON_PITCH_MM) * BREADBOARD_COLUMN_PITCH;
+export const SEVEN_SEGMENT_IDLE_RING_PITCHES = 0.28;
+export const SEVEN_SEGMENT_ACTIVE_RING_PITCHES = 0.55;

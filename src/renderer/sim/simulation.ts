@@ -2,7 +2,7 @@ import { toProgramWords, parseIntelHex, type IntelHexError } from "../../shared/
 import { buildNetlist } from "../wiring/netlist.js";
 import { definitionOf } from "../parts/definitions.js";
 import { currentSolveOptions } from "../store/interactionStore.js";
-import { CLOCK_HZ } from "../store/simStore.js";
+import { CLOCK_HZ } from "../sim/unoPins.js";
 import { 
   LED_FORWARD_VOLTAGE, 
   LED_SERIES_RESISTANCE_OHMS,

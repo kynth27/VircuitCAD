@@ -156,20 +156,5 @@ export function WirePath({
   );
 }
 
-function addBendAnchor(points: { x: number; y: number }[]): { x: number; y: number } | null {
-  let anchor = null;
-  let longest = -1;
-  for (let index = 1; index < points.length; index += 1) {
-    const from = points[index - 1];
-    const to = points[index];
-    if (from === void 0 || to === void 0) continue;
-    const length = Math.hypot(to.x - from.x, to.y - from.y);
-    if (length > longest) {
-      longest = length;
-      anchor = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
-    }
-  }
-  return anchor;
-}
 
 export default WirePath;

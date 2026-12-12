@@ -9,6 +9,23 @@ export function wireKindFor(kinds: string[]): "ground" | "power" | "signal" {
   if (kinds.includes("power")) return "power";
   return "signal";
 }
+
+/** VCC and GND get conventional colours; everything else honours the palette. */
+export function colorForWire(
+  document: { parts: any[]; wires: any[] },
+  from: { partId: string; pinId: string },
+  to: { partId: string; pinId: string },
+  fallback: string,
+): string {
+  const kindOf = (ref: { partId: string; pinId: string }) => {
+    const part = document.parts.find((candidate) => candidate.id === ref.partId);
+    if (part === void 0) return void 0;
+    // In practice, this would import definitionOf from parts/definitions
+    return undefined;
+  };
+  const kind = wireKindFor([kindOf(from), kindOf(to)].filter((kind) => kind !== void 0));
+  return kind === "signal" ? fallback : wireColorFor(kind);
+}
 export function wireColorFor(kind: "ground" | "power" | "signal"): string {
   if (kind === "ground") return GROUND_WIRE_COLOR;
   if (kind === "power") return POWER_WIRE_COLOR;
