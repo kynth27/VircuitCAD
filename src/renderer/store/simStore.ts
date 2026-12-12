@@ -243,6 +243,7 @@ export const useSimStore = create<SimState>()((set, get) => {
         };
         simulation.readInputs = () => currentSolveOptions();
         engine = simulation;
+        window.__LCD_SIM_ENGINE__ = simulation;
         lastFrameTime = performance.now();
         lastPublishTime = 0;
         lastBrightnessSignature = "";
@@ -287,6 +288,10 @@ export const useSimStore = create<SimState>()((set, get) => {
     },
   };
 });
+
+if (typeof window !== "undefined") {
+  (window as any).__LCD_SIM_STORE__ = useSimStore;
+}
 
 function currentSolveOptions() {
   const { pressed, pots, switches, sensors, dipBits, keypadKeys, irKeys } =
