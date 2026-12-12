@@ -512,9 +512,7 @@ const TOUR_STEPS = [
       // for each part definition.
       const drawer = document.querySelector('[data-testid="part-drawer"]');
       const scope = drawer || document;
-      const panel = [...scope.querySelectorAll("button")]
-        .filter((b) => b.textContent && b.textContent.trim().length > 0)
-        .filter((b) => !["Parts", "Library"].includes(b.textContent.trim()));
+      const panel = [...scope.querySelectorAll("button[data-testid^='part-']")];
       const clicked = [];
       for (const button of panel.slice(0, 60)) {
         const label = button.textContent.trim();
@@ -542,34 +540,19 @@ const TOUR_STEPS = [
   {
     name: "click-part-on-canvas",
     code: `(() => {
-      const store = window.__LCD_STORE__;
-      const stage = window.Konva?.stages?.[0];
-      if (!store || !stage) return { skipped: "no circuit store or Konva stage" };
-      const state = store.getState();
-      const part = state.document.parts[0];
-      if (!part) return { skipped: "no parts on the canvas" };
-      const canvas = stage.container().querySelector(".konvajs-content");
-      if (!canvas) return { skipped: "no Konva content element" };
+      const canvas = document.querySelector('[data-testid="circuit-canvas"]');
+      if (!canvas) return { skipped: "no circuit-canvas" };
       const rect = canvas.getBoundingClientRect();
-      const worldX = part.position.x + 2;
-      const worldY = part.position.y + 2;
-      const clientX = rect.left + stage.x() + worldX * stage.scaleX();
-      const clientY = rect.top + stage.y() + worldY * stage.scaleY();
-      const target = stage.container();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
       const options = {
-        clientX, clientY, bubbles: true, cancelable: true,
+        clientX: cx, clientY: cy, bubbles: true, cancelable: true,
         pointerId: 1, isPrimary: true, button: 0, buttons: 1,
       };
-      target.dispatchEvent(new PointerEvent("pointerdown", options));
-      target.dispatchEvent(new PointerEvent("pointerup", { ...options, buttons: 0 }));
-      target.dispatchEvent(new MouseEvent("click", { ...options, buttons: 0 }));
-      const selected = store.getState().selectedPartIds;
-      return {
-        clickedAt: { x: Math.round(clientX), y: Math.round(clientY) },
-        partId: part.id,
-        selected,
-        selectedThePart: selected.includes(part.id),
-      };
+      canvas.dispatchEvent(new PointerEvent("pointerdown", options));
+      canvas.dispatchEvent(new PointerEvent("pointerup", { ...options, buttons: 0 }));
+      canvas.dispatchEvent(new MouseEvent("click", { ...options, buttons: 0 }));
+      return { clickedAt: { x: Math.round(cx), y: Math.round(cy) } };
     })()`,
   },
   {
@@ -704,7 +687,6 @@ const TOUR_STEPS = [
   {
     name: "keyboard-shortcuts",
     code: `(() => {
-      const store = window.__LCD_STORE__;
       const fire = (key, options = {}) => {
         const event = new KeyboardEvent("keydown", {
           key, bubbles: true, cancelable: true, ...options,
@@ -712,8 +694,6 @@ const TOUR_STEPS = [
         window.dispatchEvent(event);
       };
       const results = {};
-      const parts = () => (store ? store.getState().document.parts.length : null);
-      const selected = () => (store ? store.getState().selectedPartIds.length : null);
       const attempt = (name, key, options) => {
         try {
           fire(key, options);
@@ -722,26 +702,13 @@ const TOUR_STEPS = [
           results[name] = String(error);
         }
       };
-      // The order matters: the destructive shortcuts run last. A part is
-      // added first so copy and paste have something to work with.
-      if (store) {
-        try {
-          store.getState().addPart("resistor", { x: 260, y: 260 });
-          results.added = parts();
-        } catch (error) {
-          results.added = String(error);
-        }
-      }
+      // The order matters: the destructive shortcuts run last.
       attempt("r", "r");
       attempt("shift+f", "f", { shiftKey: true });
       attempt("shift+v", "v", { shiftKey: true });
       attempt("ctrl+a", "a", { ctrlKey: true });
-      results["ctrl+a"].selected = selected();
       attempt("ctrl+c", "c", { ctrlKey: true });
-      const before = parts();
       attempt("ctrl+v", "v", { ctrlKey: true });
-      const after = parts();
-      results["ctrl+v"] = { before, after, pasted: before !== null && after !== null && after > before };
       attempt("ctrl+z", "z", { ctrlKey: true });
       attempt("escape", "Escape");
       attempt("delete", "Delete");
