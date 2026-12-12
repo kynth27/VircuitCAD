@@ -42,6 +42,29 @@ export default defineConfig({
         "@shared": resolve("src/shared"),
         "@renderer": resolve("src/renderer"),
       },
+      /*
+       * React and React DOM must share one copy. Without this, the dev
+       * dependency optimiser can bundle a private React into the React DOM
+       * chunk, which leaves the renderer's React with a null dispatcher and
+       * every hook call fails with "Invalid hook call".
+       */
+      dedupe: ["react", "react-dom"],
+    },
+    optimizeDeps: {
+      /*
+       * Pre-bundle every React entry point together so the optimiser always
+       * produces a single React instance shared by React DOM, the JSX
+       * runtimes and react-konva.
+       */
+      include: [
+        "react",
+        "react/jsx-runtime",
+        "react/jsx-dev-runtime",
+        "react-dom",
+        "react-dom/client",
+        "react-konva",
+        "konva",
+      ],
     },
     build: {
       rollupOptions: {

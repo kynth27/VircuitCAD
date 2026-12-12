@@ -1,5 +1,4 @@
 import React, { useEffect, useState, useRef } from "react";
-import { createRoot } from "react-dom/client";
 import { applyStoredTheme } from "./store/themeStore";
 import { CircuitCanvas } from "./canvas/CircuitCanvas";
 import { CanvasToolbar } from "./ui/CanvasToolbar";
