@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
+import "./index.css";
 import { applyStoredTheme } from "./store/themeStore";
 import { CircuitCanvas } from "./canvas/CircuitCanvas";
 import { CanvasToolbar } from "./ui/CanvasToolbar";
@@ -14,23 +15,32 @@ import { useSimStore } from "./store/simStore";
 import { useSketchStore } from "./store/sketchStore";
 import { useProjectStore } from "./store/projectStore";
 import { useCircuitStore } from "./store/circuitStore";
-import { allDefinitions, categories } from "./parts/definitions";
+import { allDefinitions } from "./parts/definitions";
 
 function App() {
-  const [layout, setLayout] = useState<{ leftWidth: number; rightWidth: number; bottomHeight: number }>({
-    leftWidth: 280,
-    rightWidth: 320,
-    bottomHeight: 200,
-  });
-  const [activeRightTab, setActiveRightTab] = useState<"inspect" | "library" | "serial">("inspect");
+  const [view, setView] = useState<"circuit" | "schematic">("circuit");
+  const [codeOpen, setCodeOpen] = useState(false);
   const [showLibrary, setShowLibrary] = useState(false);
   const [librariesOpen, setLibrariesOpen] = useState(false);
 
   const { theme, toggle } = useThemeStore();
   const { start, stop, status, error: simError, errorStack: simErrorStack } = useSimStore();
   const { build, phase } = useSketchStore();
-  const { newProject, saveProject, currentProjectName } = useProjectStore();
+  const { newProject, saveProject, currentProjectName, isDirty } = useProjectStore();
   const { addPart } = useCircuitStore();
+
+  const simulating = status === "running" || status === "preparing";
+  const simLabel =
+    status === "running"
+      ? `simulating · ${useSimStore.getState().elapsedMs / 1e3}s`
+      : status === "preparing"
+        ? "building sketch…"
+        : status === "error"
+          ? "simulation error"
+          : "not simulating";
+
+  const doc = useCircuitStore.getState().document;
+  const sceneCounts = `${doc.parts.length} part${doc.parts.length === 1 ? "" : "s"} · ${doc.wires.length} wire${doc.wires.length === 1 ? "" : "s"}`;
 
   useEffect(() => {
     applyStoredTheme();
@@ -81,351 +91,327 @@ function App() {
   };
 
   return (
-    <div style={{ height: "100vh", width: "100vw", display: "flex", flexDirection: "column", background: "#050d1a" }}>
-      {/* Top Bar */}
-      <header
-        style={{
-          height: 44,
-          background: "#0d1a2e",
-          borderBottom: "1px solid #1a3b5d",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 16px",
-          zIndex: 100,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <Icon name="wave" style={{ color: "#ffc928" }} />
-          <span style={{ fontWeight: 600, fontSize: 16 }}>VircuitCAD</span>
-          {currentProjectName && (
-            <span style={{ fontSize: 12, color: "#8b95a5", background: "rgba(255,201,40,0.1)", padding: "2px 8px", borderRadius: 4 }}>
-              {currentProjectName}
+    <div className="cb-shell" data-testid="app-shell">
+      {/* Top bar */}
+      <header className="cb-topbar">
+        <div className="cb-topbar-section cb-topbar-brand">
+          <button
+            type="button"
+            className="cb-brand-button"
+            title="About VircuitCAD"
+            onClick={() => {}}
+          >
+            <span className="cb-brand-mark">
+              <span className="cb-brand-pin" />
             </span>
-          )}
+            <span className="cb-brand-name">VircuitCAD</span>
+            <span className="cb-beta-badge">Beta</span>
+          </button>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          <button onClick={handleNewProject} title="New Project (Ctrl+N)" data-testid="file-new" style={iconButtonStyle}>
-            <Icon name="file" />
+        <label className="cb-title">
+          <span className="cb-visually-hidden">Circuit name</span>
+          <input
+            className="cb-title-input"
+            data-testid="project-title"
+            value={currentProjectName ?? "untitled"}
+            readOnly
+            spellCheck={false}
+          />
+          {isDirty && (
+            <span className="cb-dirty-dot" title="Unsaved changes" aria-hidden="true" />
+          )}
+        </label>
+
+        <div className="cb-view-tabs" role="tablist" aria-label="Workspace view">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "circuit"}
+            className={view === "circuit" ? "cb-tab is-active" : "cb-tab"}
+            onClick={() => setView("circuit")}
+            data-testid="view-circuit"
+          >
+            Circuit
           </button>
-          <button onClick={handleSaveProject} title="Save (Ctrl+S)" data-testid="file-save" style={iconButtonStyle}>
-            <Icon name="save" />
+          <button
+            type="button"
+            role="tab"
+            aria-selected={view === "schematic"}
+            className={view === "schematic" ? "cb-tab is-active" : "cb-tab"}
+            onClick={() => setView("schematic")}
+            data-testid="view-schematic"
+          >
+            Schematic
           </button>
-          <button onClick={handleSaveProjectAs} title="Save As" data-testid="file-save-as" style={iconButtonStyle}>
-            <Icon name="export" />
+        </div>
+
+        <span className="cb-topbar-spacer" />
+
+        <div className="cb-topbar-actions">
+          <button
+            type="button"
+            className="cb-button"
+            data-testid="samples-toggle"
+            title="Browse sample circuits"
+            onClick={() => {}}
+          >
+            Samples
           </button>
-          <div style={{ width: 1, height: 20, background: "#1a3b5d" }} />
-          <button onClick={() => toggle()} title="Toggle Theme" data-testid="theme-toggle" style={iconButtonStyle}>
+          <button
+            type="button"
+            className="cb-button"
+            data-testid="build-button"
+            disabled={phase === "building"}
+            title="Compile the sketch (Ctrl+B)"
+            onClick={() => void build()}
+          >
+            {phase === "building" ? "Building…" : "Build"}
+          </button>
+          <button
+            type="button"
+            className={`cb-button ${codeOpen ? "is-pressed" : ""}`}
+            data-testid="code-toggle"
+            aria-pressed={codeOpen}
+            title="Show or hide the code panel"
+            onClick={() => setCodeOpen((current) => !current)}
+          >
+            Code
+          </button>
+          <button
+            type="button"
+            className="cb-icon-button"
+            data-testid="shortcuts-toggle"
+            aria-label="Keyboard shortcuts"
+            title="Keyboard shortcuts (?)"
+            onClick={() => {}}
+          >
+            <Icon name="keyboard" />
+          </button>
+          <button
+            type="button"
+            className="cb-icon-button"
+            data-testid="theme-toggle"
+            aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+            onClick={() => toggle()}
+          >
             <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
-          <button onClick={() => {}} title="Settings" style={iconButtonStyle}>
-            <Icon name="settings" />
+          <div className="cb-sim-cluster">
+            <button
+              type="button"
+              className={`cb-run-button ${simulating ? "is-running" : ""}`}
+              data-testid="sim-button"
+              disabled={status === "preparing" || phase !== "succeeded"}
+              title={simulating ? "Stop the simulation" : "Compile (if needed) and run the circuit"}
+              onClick={() => (status === "running" ? stop() : start())}
+            >
+              <span className="cb-run-icon" aria-hidden="true" />
+              {simulating ? "Stop" : "Start simulation"}
+            </button>
+            <span className="cb-sim-status" data-testid="sim-status">
+              {simLabel}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="cb-button"
+            title="Install and remove code libraries"
+            data-testid="library-manager-open"
+            onClick={() => setLibrariesOpen(true)}
+          >
+            <Icon name="library" /> Libraries
           </button>
         </div>
       </header>
 
-      {/* Main Content */}
-      <div style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden" }}>
-        {/* Top split: Canvas (left) | Code/Inspector (right) */}
-        <div style={{ flex: 1, display: "flex", overflow: "hidden" }}>
-          {/* Left: Canvas + Parts Panel */}
-          <div
-            data-testid="part-drawer"
-            style={{
-              width: layout.leftWidth,
-              minWidth: 240,
-              maxWidth: 400,
-              display: "flex",
-              flexDirection: "column",
-              background: "#0d1a2e",
-              borderRight: "1px solid #1a3b5d",
-            }}
-          >
-            {/* Parts Panel Tabs */}
-            <div style={{ display: "flex", borderBottom: "1px solid #1a3b5d" }}>
-              <button
-                onClick={() => setShowLibrary(false)}
-                style={{
-                  ...tabStyle,
-                  background: showLibrary ? "transparent" : "rgba(255,201,40,0.1)",
-                  color: showLibrary ? "#8b95a5" : "#ffc928",
-                  borderBottom: showLibrary ? "none" : "2px solid #ffc928",
-                }}
-              >
-                Parts
-              </button>
-              <button
-                onClick={() => setShowLibrary(true)}
-                style={{
-                  ...tabStyle,
-                  background: showLibrary ? "rgba(255,201,40,0.1)" : "transparent",
-                  color: showLibrary ? "#ffc928" : "#8b95a5",
-                  borderBottom: showLibrary ? "2px solid #ffc928" : "none",
-                }}
-              >
-                Library
-              </button>
-            </div>
-
-            {/* Parts Panel Content */}
-            <div style={{ flex: 1, overflow: "auto", padding: 8 }}>
-              {showLibrary ? (
-                <LibraryPanel onAddPart={handleAddPart} onDragStart={handleDragStart} />
-              ) : (
-                <PartsPanel onAddPart={handleAddPart} onDragStart={handleDragStart} />
-              )}
-            </div>
-          </div>
-
-          {/* Canvas */}
-          <div style={{ flex: 1, position: "relative", minWidth: 0 }}>
-            <div style={{ height: "100%", width: "100%" }}>
+      {/* Workspace */}
+      <div className="cb-workspace" data-testid="workspace">
+        <div className="cb-stage" data-testid="circuit-stage">
+          {view === "circuit" ? (
+            <>
               <CircuitCanvas />
               <CanvasToolbar />
+              <InspectorPanel />
+            </>
+          ) : (
+            <div className="cb-schematic">
+              <div className="cb-schematic-header">
+                <span className="cb-schematic-title">Schematic</span>
+                <span className="cb-schematic-hint">Auto-layout coming in the next update.</span>
+              </div>
+              <div className="cb-schematic-canvas" />
             </div>
-          </div>
-
-          {/* Right Panel: Inspector / Serial / Library */}
-          <div
-            data-testid="serial-drawer"
-            style={{
-              width: layout.rightWidth,
-              minWidth: 280,
-              maxWidth: 450,
-              display: "flex",
-              flexDirection: "column",
-              background: "#0d1a2e",
-              borderLeft: "1px solid #1a3b5d",
-            }}
-          >
-            <div style={{ display: "flex", borderBottom: "1px solid #1a3b5d" }}>
-              {["inspect", "library", "serial"].map((tab) => (
-                <button
-                  key={tab}
-                  onClick={() => setActiveRightTab(tab as any)}
-                  style={{
-                    ...tabStyle,
-                    background: activeRightTab === tab ? "rgba(255,201,40,0.1)" : "transparent",
-                    color: activeRightTab === tab ? "#ffc928" : "#8b95a5",
-                    borderBottom: activeRightTab === tab ? "2px solid #ffc928" : "none",
-                  }}
-                >
-                  {tab === "inspect" && <> <Icon name="note" style={{ marginRight: 4 }} /> Inspect </>}
-                  {tab === "library" && <> <Icon name="library" style={{ marginRight: 4 }} /> Library </>}
-                  {tab === "serial" && <> <Icon name="terminal" style={{ marginRight: 4 }} /> Serial </>}
-                </button>
-              ))}
-            </div>
-            <div style={{ flex: 1, overflow: "auto" }}>
-              {activeRightTab === "inspect" && <InspectorPanel />}
-              {activeRightTab === "library" && <LibraryPanel onAddPart={handleAddPart} onDragStart={handleDragStart} />}
-              {activeRightTab === "serial" && <SerialPanel />}
-            </div>
-          </div>
+          )}
         </div>
-
-        {/* Bottom: Code Panel */}
-        <div
-          data-testid="code-panel"
-          style={{
-            height: layout.bottomHeight,
-            minHeight: 120,
-            maxHeight: "60%",
-            background: "#0d1a2e",
-            borderTop: "1px solid #1a3b5d",
-            display: "flex",
-            flexDirection: "column",
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "8px 12px", borderBottom: "1px solid #1a3b5d" }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontWeight: 600, fontSize: 13 }}>Sketch</span>
-              <span
-                data-testid="build-status"
-                style={{
-                  fontSize: 11,
-                  padding: "2px 6px",
-                  borderRadius: 3,
-                  background: phase === "building" ? "rgba(255,201,40,0.2)" : phase === "succeeded" ? "rgba(70,167,88,0.2)" : phase === "failed" ? "rgba(229,72,77,0.2)" : "transparent",
-                  color: phase === "building" ? "#ffc928" : phase === "succeeded" ? "#46a758" : phase === "failed" ? "#e5484d" : "#8b95a5",
-                }}
-              >
-                {phase === "building" ? "Building..." : phase === "succeeded" ? "Success" : phase === "failed" ? "Failed" : "Ready"}
-              </span>
-            </div>
-            <div style={{ display: "flex", gap: 4 }}>
-              <button onClick={build} disabled={phase === "building"} data-testid="build-button" style={primaryButtonStyle}>
-                <Icon name={phase === "building" ? "pause" : "play"} /> Build
-              </button>
-              <button
-                onClick={status === "running" ? stop : start}
-                disabled={phase !== "succeeded"}
-                data-testid="sim-button"
-                data-sim-status={status}
-                data-sim-error={simError ?? ""}
-                data-sim-stack={simErrorStack ?? ""}
-                style={primaryButtonStyle}
-              >
-                <Icon name={status === "running" ? "stop" : "play"} /> {status === "running" ? "Stop" : "Simulate"}
-              </button>
-              <button
-                onClick={() => setLibrariesOpen(true)}
-                title="Install and remove code libraries"
-                data-testid="library-manager-open"
-                style={primaryButtonStyle}
-              >
-                <Icon name="library" /> Libraries
-              </button>
-            </div>
-          </div>
-          <CodePanel />
-        </div>
+        <PartsPanel onAddPart={handleAddPart} onDragStart={handleDragStart} />
       </div>
 
-      {/* Resize Handles */}
-      <ResizeHandle
-        direction="vertical"
-        position={layout.leftWidth}
-        onChange={(pos) => setLayout((l) => ({ ...l, leftWidth: pos }))}
-      />
-      <ResizeHandle
-        direction="vertical"
-        position={layout.rightWidth}
-        right={true}
-        onChange={(pos) => setLayout((l) => ({ ...l, rightWidth: pos }))}
-      />
-      <ResizeHandle
-        direction="horizontal"
-        position={layout.bottomHeight}
-        bottom={true}
-        onChange={(pos) => setLayout((l) => ({ ...l, bottomHeight: pos }))}
-      />
+      {/* Status bar */}
+      <footer className="cb-statusbar" data-testid="statusbar">
+        <span className="cb-status-item" data-testid="project-status">
+          {currentProjectName ?? "untitled"}{isDirty ? " · unsaved changes" : ""}
+        </span>
+        <span className="cb-status-item" data-testid="scene-counts">
+          {sceneCounts}
+        </span>
+        <span className="cb-status-item" data-testid="sim-readout">
+          Sim: {status === "running" ? `running · ${useSimStore.getState().elapsedMs / 1e3}s` : status === "idle" ? "stopped" : "idle"}
+        </span>
+        <span className="cb-status-spacer" />
+        <span className="cb-status-item" data-testid="toolchain-status">
+          Toolchain: ready
+        </span>
+      </footer>
+
+      {/* Code panel overlay */}
+      {codeOpen && (
+        <div className="cb-code-panel" data-testid="code-panel">
+          <div className="cb-code-header">
+            <h2 className="cb-panel-title">Sketch</h2>
+            <div className="cb-segmented">
+              <button className="cb-segment is-active">Editor</button>
+              <button className="cb-segment">Build</button>
+            </div>
+          </div>
+          <div className="cb-code-actions">
+            <button
+              className="cb-button"
+              disabled={phase === "building"}
+              data-testid="build-button"
+              onClick={() => void build()}
+            >
+              {phase === "building" ? "Building…" : "Build"}
+            </button>
+            <button
+              className="cb-button"
+              disabled={phase !== "succeeded"}
+              data-testid="sim-button"
+              onClick={() => (status === "running" ? stop() : start())}
+            >
+              {status === "running" ? "Stop" : "Simulate"}
+            </button>
+            <button
+              className="cb-button"
+              data-testid="library-manager-open"
+              onClick={() => setLibrariesOpen(true)}
+            >
+              Libraries
+            </button>
+          </div>
+          <div className="cb-code-body">
+            <CodePanel />
+          </div>
+        </div>
+      )}
 
       {/* Overlays */}
       <NotificationCenter />
       <OnboardingTour />
-      <LibraryManagerDialog
-        open={librariesOpen}
-        onClose={() => setLibrariesOpen(false)}
-      />
+      <LibraryManagerDialog open={librariesOpen} onClose={() => setLibrariesOpen(false)} />
     </div>
   );
 }
 
 // Parts Panel
-function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) => void; onDragStart: (e: React.DragEvent, type: string) => void }) {
-  const [search, setSearch] = useState("");
+const CATEGORY_ORDER = ["boards", "outputs", "inputs", "passives"];
+const CATEGORY_LABELS: Record<string, string> = {
+  boards: "Boards",
+  outputs: "Outputs",
+  inputs: "Inputs",
+  passives: "Passives",
+};
 
-  const filteredDefinitions = allDefinitions.filter((def) =>
-    def.label.toLowerCase().includes(search.toLowerCase()) ||
-    def.type.toLowerCase().includes(search.toLowerCase())
-  );
+function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string, position: { x: number; y: number }) => void; onDragStart: (e: React.DragEvent, type: string) => void }) {
+  const [section, setSection] = useState("all");
+  const [query, setQuery] = useState("");
 
-  return (
-    <div>
-      <input
-        type="text"
-        placeholder="Search parts..."
-        data-testid="parts-search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={{
-          width: "100%",
-          padding: "8px 12px",
-          marginBottom: 8,
-          background: "#050d1a",
-          border: "1px solid #1a3b5d",
-          borderRadius: 4,
-          color: "#e8e8e8",
-          fontSize: 13,
-        }}
-      />
-      {categories.map((cat) => {
-        const parts = filteredDefinitions.filter((d) => d.category === cat.id);
-        if (parts.length === 0) return null;
-        return (
-          <div key={cat.id} style={{ marginBottom: 16 }}>
-            <h4 style={{ margin: "0 0 8px", fontSize: 11, fontWeight: 600, color: "#8b95a5", textTransform: "uppercase" }}>
-              {cat.label}
-            </h4>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              {parts.map((def) => (
-                <button
-                  key={def.type}
-                  onClick={() => onAddPart(def.type)}
-                  onDragStart={(e) => onDragStart(e, def.type)}
-                  draggable
-                  style={{
-                    ...partButtonStyle,
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 8,
-                    padding: "8px 10px",
-                    justifyContent: "flex-start",
-                  }}
-                >
-                  <span style={{ fontSize: 13, color: "#e8e8e8" }}>{def.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
+  const search = query.trim().toLowerCase();
+  const visible = allDefinitions.filter((definition) => {
+    if (search !== "") {
+      return (
+        definition.label.toLowerCase().includes(search) ||
+        definition.type.toLowerCase().includes(search)
+      );
+    }
+    return section === "all" || definition.category === section;
+  });
 
-// Library Panel
-function LibraryPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) => void; onDragStart: (e: React.DragEvent, type: string) => void }) {
-  const [search, setSearch] = useState("");
-
-  const filteredDefinitions = allDefinitions.filter((def) =>
-    def.label.toLowerCase().includes(search.toLowerCase()) ||
-    def.type.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleClick = (definition: any) => {
+    const { viewport, size } = useViewportStore.getState();
+    const centre = {
+      x: (size.width / 2 - viewport.offsetX) / viewport.scale,
+      y: (size.height / 2 - viewport.offsetY) / viewport.scale,
+    };
+    const start = {
+      x: centre.x - (definition.size?.width ?? 100) / 2,
+      y: centre.y - (definition.size?.height ?? 100) / 2,
+    };
+    onAddPart(definition.type, start);
+  };
 
   return (
-    <div>
-      <input
-        type="text"
-        placeholder="Search library..."
-        data-testid="library-search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        style={{
-          width: "100%",
-          padding: "8px 12px",
-          marginBottom: 8,
-          background: "#050d1a",
-          border: "1px solid #1a3b5d",
-          borderRadius: 4,
-          color: "#e8e8e8",
-          fontSize: 13,
-        }}
-      />
-      <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        {filteredDefinitions.map((def) => (
-          <button
-            key={def.type}
-            onClick={() => onAddPart(def.type)}
-            onDragStart={(e) => onDragStart(e, def.type)}
-            draggable
-            style={{
-              ...partButtonStyle,
-              display: "flex",
-              alignItems: "center",
-              gap: 8,
-              padding: "8px 10px",
-              justifyContent: "flex-start",
-            }}
-          >
-            <span style={{ fontSize: 13, color: "#e8e8e8" }}>{def.label}</span>
-            <span style={{ fontSize: 10, color: "#8b95a5", textTransform: "uppercase" }}>{def.category}</span>
-          </button>
-        ))}
+    <aside className="cb-parts-panel" data-testid="part-drawer" aria-label="Parts">
+      <header className="cb-parts-header">
+        <select
+          className="cb-section-select"
+          aria-label="Part library"
+          data-testid="parts-section"
+          value={section}
+          onChange={(event) => setSection(event.target.value)}
+        >
+          {["all", ...CATEGORY_ORDER].map((key) => (
+            <option key={key} value={key}>
+              {key === "all" ? "All parts" : CATEGORY_LABELS[key] ?? key}
+            </option>
+          ))}
+        </select>
+        <input
+          className="cb-search"
+          type="search"
+          value={query}
+          placeholder="Search parts"
+          aria-label="Search parts"
+          data-testid="parts-search"
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      </header>
+      <div className="cb-parts-scroll">
+        {CATEGORY_ORDER.map((category) => {
+          const items = visible.filter((definition) => definition.category === category);
+          if (items.length === 0) return null;
+          return (
+            <section key={category} className="cb-part-group">
+              <h3 className="cb-part-group-title">{CATEGORY_LABELS[category] ?? category}</h3>
+              <div className="cb-part-grid">
+                {items.map((definition) => (
+                  <button
+                    key={definition.type}
+                    type="button"
+                    className="cb-part-card"
+                    draggable
+                    data-part-type={definition.type}
+                    data-testid={`part-${definition.type}`}
+                    title={`Drag onto the canvas, or click to place ${definition.label}`}
+                    onDragStart={(event) => onDragStart(event, definition.type)}
+                    onClick={() => handleClick(definition)}
+                  >
+                    <span className="cb-part-thumb" aria-hidden="true">
+                      <span className="cb-part-art" />
+                    </span>
+                    <span className="cb-part-card-label">{definition.label}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          );
+        })}
+        {visible.length === 0 && (
+          <p className="cb-placeholder">No parts match “{query}”.</p>
+        )}
       </div>
-    </div>
+    </aside>
   );
 }
 
