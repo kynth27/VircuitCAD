@@ -36,6 +36,14 @@ export default defineConfig({
     },
   },
   renderer: {
+    root: resolve("src/renderer"),
+    /*
+     * The legacy standalone scripts (damage core, schematic engine) live in
+     * `public/assets` and are copied verbatim into the renderer output, next to
+     * the bundled chunk. `index.html` loads them with relative paths so they
+     * resolve under `file://` as well as over HTTP.
+     */
+    publicDir: resolve("public"),
     plugins: [react()],
     resolve: {
       alias: {

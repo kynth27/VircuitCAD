@@ -12,6 +12,7 @@
     "preview": "electron-vite preview",
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc --noEmit",
+    "diagnose": "node scripts/diagnose.mjs",
     "fetch-toolchain": "node scripts/fetch-toolchain.mjs"
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "@types/react-dom": "^18.2.0",
     "@typescript-eslint/eslint-plugin": "^6.0.0",
     "@typescript-eslint/parser": "^6.0.0",
+    "@vitejs/plugin-react": "^4.7.0",
     "electron": "^30.0.0",
     "electron-builder": "^24.0.0",
     "electron-vite": "^2.0.0",
