@@ -10,6 +10,8 @@ export function wireKindFor(kinds: string[]): "ground" | "power" | "signal" {
   return "signal";
 }
 
+import { definitionOf } from "../renderer/parts/definitions.js";
+
 /** VCC and GND get conventional colours; everything else honours the palette. */
 export function colorForWire(
   document: { parts: any[]; wires: any[] },
@@ -17,11 +19,12 @@ export function colorForWire(
   to: { partId: string; pinId: string },
   fallback: string,
 ): string {
-  const kindOf = (ref: { partId: string; pinId: string }) => {
+  const kindOf = (ref: { partId: string; pinId: string }): string | undefined => {
     const part = document.parts.find((candidate) => candidate.id === ref.partId);
     if (part === void 0) return void 0;
-    // In practice, this would import definitionOf from parts/definitions
-    return undefined;
+    const definition = definitionOf(part.type);
+    const pin = definition.pins.find((p: any) => p.id === ref.pinId);
+    return pin?.kind;
   };
   const kind = wireKindFor([kindOf(from), kindOf(to)].filter((kind) => kind !== void 0));
   return kind === "signal" ? fallback : wireColorFor(kind);

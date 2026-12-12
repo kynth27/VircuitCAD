@@ -268,7 +268,7 @@ function App() {
           {sceneCounts}
         </span>
         <span className="cb-status-item" data-testid="sim-readout">
-          Sim: {status === "running" ? `running · ${useSimStore.getState().elapsedMs / 1e3}s` : status === "stopped" ? "stopped" : "idle"}
+          Sim: {status === "running" ? `running · ${useSimStore.getState().elapsedMs / 1e3}s` : status === "stopped" || status === "idle" ? "stopped" : "idle"}
         </span>
         <span className="cb-status-spacer" />
         <span className="cb-status-item" data-testid="toolchain-status">
@@ -324,7 +324,7 @@ function App() {
       <NotificationCenter />
       <OnboardingTour />
       <LibraryManagerDialog open={librariesOpen} onClose={() => setLibrariesOpen(false)} />
-      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
+      {aboutOpen && <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />}
       {shortcutsOpen && <ShortcutHelp onClose={() => setShortcutsOpen(false)} />}
       {startersOpen && <StarterModal onClose={() => setStartersOpen(false)} />}
     </div>
@@ -365,7 +365,7 @@ function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string) => v
       x: centre.x - (definition.size?.width ?? 100) / 2,
       y: centre.y - (definition.size?.height ?? 100) / 2,
     };
-    addPart(definition.type, start);
+    onAddPart(definition.type, start);
   };
 
   return (
