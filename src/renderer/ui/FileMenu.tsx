@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon.tsx";
+import { useProjectStore } from "../store/projectStore.js";
 
 export interface FileMenuProps {
   onShowTour: () => void;
@@ -12,6 +13,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples }: FileMen
   const rootRef = useRef<HTMLDivElement>(null);
 
   const api = (window as any).api;
+  const { newProject, saveProject, saveProjectAs } = useProjectStore();
 
   useEffect(() => {
     if (!open) return;
@@ -52,7 +54,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples }: FileMen
             type="button"
             role="menuitem"
             data-testid="file-new"
-            onClick={() => run(() => api.newProject ? api.newProject() : null)}
+            onClick={() => run(newProject)}
           >
             New circuit
           </button>
@@ -77,7 +79,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples }: FileMen
             type="button"
             role="menuitem"
             data-testid="file-save"
-            onClick={() => run(() => api.saveProject ? api.saveProject({ project: null, path: null }) : null)}
+            onClick={() => run(saveProject)}
           >
             Save
           </button>
@@ -85,7 +87,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples }: FileMen
             type="button"
             role="menuitem"
             data-testid="file-save-as"
-            onClick={() => run(() => api.saveProject ? api.saveProject({ project: null, path: null }) : null)}
+            onClick={() => run(saveProjectAs)}
           >
             Save As… (Ctrl+Shift+S)
           </button>

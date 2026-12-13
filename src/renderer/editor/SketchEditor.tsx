@@ -1,12 +1,29 @@
 import { useSketchStore } from "../store/sketchStore.js";
 import { Icon } from "../ui/Icon.tsx";
+import { useRef } from "react";
+import CodeMirror from "@uiw/react-codemirror";
+import { cpp } from "@codemirror/lang-cpp";
+import { keymap } from "@codemirror/view";
+import { lineNumbers, highlightActiveLine } from "@codemirror/view";
+import { closeBracketsKeymap } from "@codemirror/autocomplete";
+import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 
 export function SketchEditor() {
   const { source, setSource, build, phase, refreshToolchain, toolchain } = useSketchStore();
+  const editorRef = useRef<HTMLDivElement>(null);
 
-  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setSource(e.target.value);
-  };
+  const extensions = [
+    lineNumbers(),
+    highlightActiveLine(),
+    cpp(),
+    history(),
+    keymap.of([
+      ...closeBracketsKeymap,
+      ...defaultKeymap,
+      ...historyKeymap,
+      indentWithTab,
+    ]),
+  ];
 
   return (
     <div
@@ -17,6 +34,7 @@ export function SketchEditor() {
         background: "#0d1a2e",
         borderLeft: "1px solid #1a3b5d",
       }}
+      ref={editorRef}
     >
       <div style={{ padding: "8px 12px", borderBottom: "1px solid #1a3b5d", display: "flex", alignItems: "center", gap: 8 }}>
         <h3 style={{ margin: 0, fontSize: 14, fontWeight: 600 }}>Sketch</h3>
@@ -44,23 +62,21 @@ export function SketchEditor() {
         </button>
       </div>
 
-      <textarea
+      <CodeMirror
         value={source}
-        onChange={handleChange}
+        onChange={(value) => setSource(value)}
+        extensions={extensions}
+        theme="dark"
         style={{
           flex: 1,
-          background: "#050d1a",
-          border: "none",
-          color: "#e8e8e8",
-          fontFamily: '"JetBrains Mono", "Fira Code", "Consolas", monospace',
           fontSize: 13,
           lineHeight: 1.6,
-          padding: 12,
-          resize: "none",
+          background: "#050d1a",
+          color: "#e8e8e8",
+          border: "none",
           outline: "none",
+          fontFamily: '"JetBrains Mono", "Fira Code", "Consolas", monospace',
         }}
-        spellCheck={false}
-        placeholder="// Write your Arduino sketch here..."
       />
     </div>
   );
