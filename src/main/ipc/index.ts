@@ -670,6 +670,8 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IpcChannels.installLibrary, async (event, payload) => {
     const request = installLibraryRequestSchema.parse(payload);
+    if (request.target === "online")
+      throw new Error("Cannot install a .zip archive to the online target.");
     const root = libraryRootFor(request.target, projectFolderFor(event), app);
     const path = await showOpenDialog(event, {
       title: "Install library",
@@ -687,12 +689,16 @@ export function registerIpcHandlers(): void {
 
   ipcMain.handle(IpcChannels.removeLibrary, async (event, payload) => {
     const request = removeLibraryRequestSchema.parse(payload);
+    if (request.target === "online")
+      throw new Error("Cannot remove a library from the online target.");
     const root = libraryRootFor(request.target, projectFolderFor(event), app);
     return removeInstalledLibrary(request.name, root.folder);
   });
 
   ipcMain.handle(IpcChannels.revealLibraries, async (event, payload) => {
     const request = revealLibrariesRequestSchema.parse(payload);
+    if (request.target === "online")
+      throw new Error("Cannot reveal libraries from the online target.");
     const root = libraryRootFor(request.target, projectFolderFor(event), app);
     return revealLibrariesFolder(shell, root.folder);
   });

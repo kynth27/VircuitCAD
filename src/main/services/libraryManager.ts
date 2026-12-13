@@ -31,7 +31,7 @@ export function projectLibrariesFolder(projectFolder: string): string {
  * when the window has a saved project open.
  */
 export function libraryRootFor(
-  target: "user" | "project",
+  target: "user" | "project" | "online",
   projectFolder: string | null,
   app: Electron.App,
 ): { folder: string; origin: "user" | "project" } {

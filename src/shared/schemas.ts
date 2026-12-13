@@ -509,7 +509,7 @@ export const toolchainStatusSchema = z.strictObject({
 });
 
 /** Where a library operation should act. */
-export const libraryTargetSchema = z.enum(["user", "project"]);
+export const libraryTargetSchema = z.enum(["user", "project", "online"]);
 
 /** Remove library request. */
 export const removeLibraryRequestSchema = z.strictObject({

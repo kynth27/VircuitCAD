@@ -389,7 +389,7 @@ export async function installOnlineLibrary(
   request: {
     name: string;
     version: string;
-    target: "user" | "project";
+    target: "user" | "project" | "online";
     licenseAccepted: boolean;
   },
   projectFolder: string | null,
