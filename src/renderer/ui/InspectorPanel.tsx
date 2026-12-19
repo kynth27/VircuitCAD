@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { useCircuitStore } from "../store/circuitStore.js";
 import { definitionOf, allDefinitions } from "../parts/definitions.js";
 
@@ -35,25 +36,10 @@ export function InspectorPanel() {
                 {field.unit && <span style={{ fontWeight: 400, color: "#8b95a5" }}> ({field.unit})</span>}
               </label>
               {field.kind === "number" ? (
-                <input
-                  type="number"
-                  value={(part.props as any)[field.key] ?? ""}
-                  onChange={(e) => {
-                    const value = e.target.value === "" ? "" : Number(e.target.value);
-                    setPartProp(part.id, field.key, value);
-                  }}
-                  min={field.min}
-                  max={field.max}
-                  step={field.step}
-                  style={{
-                    background: "#0d1a2e",
-                    border: "1px solid #1a3b5d",
-                    color: "#e8e8e8",
-                    padding: "8px 12px",
-                    borderRadius: 4,
-                    fontSize: 13,
-                    width: "100%",
-                  }}
+                <NumberField
+                  part={part}
+                  field={field}
+                  setPartProp={setPartProp}
                 />
               ) : (
                 <select
@@ -167,5 +153,63 @@ const inputStyle: React.CSSProperties = {
   borderRadius: 4,
   fontSize: 12,
 };
+
+/** Numeric property field with a draft value so it can be emptied while typing. */
+function NumberField({
+  part,
+  field,
+  setPartProp,
+}: {
+  part: { id: string; props: Record<string, unknown> };
+  field: { key: string; label: string; min?: number; max?: number; step?: number; unit?: string };
+  setPartProp: (id: string, key: string, value: string | number) => void;
+}) {
+  const stored = (part.props as any)[field.key];
+  const fallback = typeof field.min === "number" ? String(field.min) : "";
+  const [draft, setDraft] = useState(
+    typeof stored === "number" ? String(stored) : fallback,
+  );
+  const [editing, setEditing] = useState(false);
+
+  useEffect(() => {
+    if (editing) return;
+    setDraft(typeof stored === "number" ? String(stored) : fallback);
+  }, [stored, editing, fallback]);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+      <label style={{ fontSize: 12, fontWeight: 500, color: "#e8e8e8" }}>
+        {field.label}
+        {field.unit && <span style={{ fontWeight: 400, color: "#8b95a5" }}> ({field.unit})</span>}
+      </label>
+      <input
+        type="text"
+        value={draft}
+        onFocus={() => setEditing(true)}
+        onBlur={() => setEditing(false)}
+        onChange={(event) => {
+          const text = event.target.value;
+          setDraft(text);
+          if (text.trim() === "") return;
+          const numeric = Number(text);
+          if (!Number.isFinite(numeric)) return;
+          setPartProp(part.id, field.key, numeric);
+        }}
+        min={String(field.min ?? "")}
+        max={String(field.max ?? "")}
+        step={String(field.step ?? "")}
+        style={{
+          background: "#0d1a2e",
+          border: "1px solid #1a3b5d",
+          color: "#e8e8e8",
+          padding: "8px 12px",
+          borderRadius: 4,
+          fontSize: 13,
+          width: "100%",
+        }}
+      />
+    </div>
+  );
+}
 
 export default InspectorPanel;
