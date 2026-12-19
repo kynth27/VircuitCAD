@@ -260,14 +260,14 @@ async function run(
     const token = `${process.pid}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
     const stdoutPath = join(tmpdir(), `vircuitcad-${token}.stdout`);
     const stderrPath = join(tmpdir(), `vircuitcad-${token}.stderr`);
-    let stdoutFd: number;
-    let stderrFd: number;
+    let stdoutFd: number | null = null;
+    let stderrFd: number | null = null;
     try {
       stdoutFd = openSync(stdoutPath, "w");
       stderrFd = openSync(stderrPath, "w");
     } catch (error) {
-      if (stdoutFd !== void 0) closeSync(stdoutFd);
-      if (stderrFd !== void 0) closeSync(stderrFd);
+      if (stdoutFd !== null) closeSync(stdoutFd);
+      if (stderrFd !== null) closeSync(stderrFd);
       reject(error);
       return;
     }

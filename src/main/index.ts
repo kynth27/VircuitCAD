@@ -95,7 +95,7 @@ function createWindow(launchPath: string | null = null): BrowserWindow {
   if (isDevServer)
     window.webContents.on(
       "console-message",
-      (_event: Electron.ConsoleMessageEvent, details: Electron.ConsoleMessageEvent) => {
+      (_event: any, details: any) => {
         console.log(`[renderer:${details.level}] ${details.message}`);
       },
     );

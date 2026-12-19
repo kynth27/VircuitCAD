@@ -2,6 +2,7 @@ import { join, dirname, basename, extname, delimiter } from "node:path";
 import { randomBytes } from "node:crypto";
 import { stat, readFile, writeFile, rename, mkdir, rm, copyFile, open } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import { z } from "zod";
 import {
   ProjectFileError,
   MAX_OPEN_BYTES,
@@ -17,7 +18,7 @@ import {
   parseProjectText,
   openKindForPath,
   parseSketchText,
-  writeSketchFile as writeSketchFileUtil,
+  projectFileSchema,
   withExtension,
   serializeProject,
 } from "../../shared/index.js";
@@ -125,7 +126,10 @@ export async function backupExistingFile(path: string): Promise<string | null> {
 }
 
 /** Writes a project file atomically with backup. */
-export async function writeProjectFile(path: string, project: unknown): Promise<string | null> {
+export async function writeProjectFile(
+  path: string,
+  project: z.infer<typeof projectFileSchema>,
+): Promise<string | null> {
   const warning = await backupExistingFile(path);
   await writeFileAtomic(path, serializeProject(project));
   return warning;

@@ -21,7 +21,7 @@ export const LAUNCH_EXTENSIONS = new Set([
 export function filePathFromArgs(args: string[], exists = existsSync): string | null {
   for (const arg of args) {
     if (arg === "" || arg.startsWith("-")) continue;
-    if (!LAUNCH_EXTENSIONS.has(extname(arg).toLowerCase())) continue;
+    if (!LAUNCH_EXTENSIONS.has(extname(arg).toLowerCase() as ".vcc" | ".vircuit" | ".vcircuit" | ".circuit" | ".json" | ".ino")) continue;
     if (exists(arg)) return arg;
   }
   return null;

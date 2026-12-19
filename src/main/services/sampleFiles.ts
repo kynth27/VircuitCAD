@@ -32,5 +32,5 @@ export async function readSample(
     throw new (await import("../../shared/index.js")).ProjectFileError("Unknown sample.");
   const opened = await openFile(join(directory, name));
   if (opened.kind !== "project") throw new (await import("../../shared/index.js")).ProjectFileError("Unknown sample.");
-  return opened;
+  return opened as { kind: "project"; path: string; project: ReturnType<typeof import("../../shared/index.js").parseProjectText> };
 }

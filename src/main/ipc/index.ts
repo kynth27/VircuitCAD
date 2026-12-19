@@ -24,6 +24,8 @@ import {
   recentOpenRequestSchema,
   openPathRequestSchema,
   projectFileSchema,
+  withExtension,
+  openKindForPath,
 } from "../../shared/index.js";
 import {
   compileSketch,
