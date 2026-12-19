@@ -1,0 +1,1905 @@
+{
+  "format": "vircuit-project",
+  "version": 2,
+  "metadata": {
+    "created_at": "2026-12-02T00:00:00.000Z",
+    "app_version": "0.5.0-beta.3"
+  },
+  "viewport": {
+    "scale": 0.34668730650154805,
+    "offsetX": -18.068730650154976,
+    "offsetY": 304.03619195046434
+  },
+  "name": "Schematic Test",
+  "circuit": {
+    "version": 1,
+    "parts": [
+      {
+        "id": "uno",
+        "type": "arduino-uno",
+        "position": {
+          "x": 100,
+          "y": 120
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "bb1",
+        "type": "breadboard",
+        "position": {
+          "x": 420,
+          "y": 80
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "ldr1",
+        "type": "ldr",
+        "position": {
+          "x": 463,
+          "y": 136
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "r1",
+        "type": "resistor",
+        "position": {
+          "x": 490,
+          "y": 180
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 10000
+        }
+      },
+      {
+        "id": "pot1",
+        "type": "potentiometer",
+        "position": {
+          "x": 550,
+          "y": 100
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 10000
+        }
+      },
+      {
+        "id": "btn1",
+        "type": "push-button",
+        "position": {
+          "x": 628,
+          "y": 188
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "rgb1",
+        "type": "rgb-led-4",
+        "position": {
+          "x": 730,
+          "y": 120
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "r2",
+        "type": "resistor",
+        "position": {
+          "x": 700,
+          "y": 160
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "r3",
+        "type": "resistor",
+        "position": {
+          "x": 720,
+          "y": 170
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "r4",
+        "type": "resistor",
+        "position": {
+          "x": 730,
+          "y": 180
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "arduino-uno-6b96a060",
+        "type": "arduino-uno",
+        "position": {
+          "x": 990,
+          "y": 49
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "resistor-783f8eaf",
+        "type": "resistor",
+        "position": {
+          "x": 1390,
+          "y": 69
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "led-5e475953",
+        "type": "led",
+        "position": {
+          "x": 1510,
+          "y": 89
+        },
+        "rotation": 0,
+        "props": {
+          "color": "red"
+        }
+      },
+      {
+        "id": "arduino-uno-ca2c6492",
+        "type": "arduino-uno",
+        "position": {
+          "x": 1610,
+          "y": 105
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "breadboard-95b988ad",
+        "type": "breadboard",
+        "position": {
+          "x": 1930,
+          "y": 65
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "resistor-509a943b",
+        "type": "resistor",
+        "position": {
+          "x": 2150,
+          "y": 165
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "resistor-bdd38682",
+        "type": "resistor",
+        "position": {
+          "x": 2210,
+          "y": 165
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "resistor-cc3f9dac",
+        "type": "resistor",
+        "position": {
+          "x": 2270,
+          "y": 165
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "resistor-a579e09a",
+        "type": "resistor",
+        "position": {
+          "x": 2330,
+          "y": 165
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "resistor-fdaa9f3d",
+        "type": "resistor",
+        "position": {
+          "x": 2150,
+          "y": 225
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "resistor-fdbc5968",
+        "type": "resistor",
+        "position": {
+          "x": 2210,
+          "y": 225
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "resistor-2d396fe0",
+        "type": "resistor",
+        "position": {
+          "x": 2270,
+          "y": 225
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "resistor-4dff294b",
+        "type": "resistor",
+        "position": {
+          "x": 2330,
+          "y": 225
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "seven-segment-e754e284",
+        "type": "seven-segment",
+        "position": {
+          "x": 2055,
+          "y": 165
+        },
+        "rotation": 0,
+        "props": {
+          "color": "red"
+        }
+      },
+      {
+        "id": "arduino-uno-8f3aacb4",
+        "type": "arduino-uno",
+        "position": {
+          "x": 2500,
+          "y": 90
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "breadboard-559e31ea",
+        "type": "breadboard",
+        "position": {
+          "x": 2820,
+          "y": 50
+        },
+        "rotation": 0,
+        "props": {}
+      },
+      {
+        "id": "resistor-f9a7eff7",
+        "type": "resistor",
+        "position": {
+          "x": 2920,
+          "y": 140
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "led-7663ad72",
+        "type": "led",
+        "position": {
+          "x": 2990,
+          "y": 70
+        },
+        "rotation": 0,
+        "props": {
+          "color": "red"
+        }
+      },
+      {
+        "id": "resistor-fc39ea79",
+        "type": "resistor",
+        "position": {
+          "x": 3020,
+          "y": 140
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "led-bc7b44bc",
+        "type": "led",
+        "position": {
+          "x": 3090,
+          "y": 70
+        },
+        "rotation": 0,
+        "props": {
+          "color": "yellow"
+        }
+      },
+      {
+        "id": "resistor-5e669ecb",
+        "type": "resistor",
+        "position": {
+          "x": 3120,
+          "y": 140
+        },
+        "rotation": 0,
+        "props": {
+          "resistanceOhms": 220
+        }
+      },
+      {
+        "id": "led-61e4d178",
+        "type": "led",
+        "position": {
+          "x": 3190,
+          "y": 70
+        },
+        "rotation": 0,
+        "props": {
+          "color": "green"
+        }
+      },
+      {
+        "id": "lcd-16x2-0d50ace9",
+        "type": "lcd-16x2",
+        "position": {
+          "x": 1400,
+          "y": 150
+        },
+        "rotation": 0,
+        "props": {
+          "theme": "blue",
+          "lines": [
+            "Hello World!",
+            "LCD Tutorial"
+          ],
+          "backlight": false,
+          "contrast": 0.85
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": {
+          "partId": "uno",
+          "pinId": "5V"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-plus-1"
+        },
+        "color": "#ffc928",
+        "waypoints": [
+          {
+            "x": 138,
+            "y": 370
+          },
+          {
+            "x": 430,
+            "y": 370
+          },
+          {
+            "x": 430,
+            "y": 110
+          }
+        ]
+      },
+      {
+        "id": "w2",
+        "from": {
+          "partId": "uno",
+          "pinId": "GND"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-minus-1"
+        },
+        "color": "#2f7df6",
+        "waypoints": [
+          {
+            "x": 158,
+            "y": 390
+          },
+          {
+            "x": 436,
+            "y": 390
+          },
+          {
+            "x": 436,
+            "y": 120
+          }
+        ]
+      },
+      {
+        "id": "w3",
+        "from": {
+          "partId": "bb1",
+          "pinId": "a4"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-plus-4"
+        },
+        "color": "#ffc928",
+        "waypoints": []
+      },
+      {
+        "id": "w4",
+        "from": {
+          "partId": "bb1",
+          "pinId": "a13"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-plus-13"
+        },
+        "color": "#ffc928",
+        "waypoints": []
+      },
+      {
+        "id": "w5",
+        "from": {
+          "partId": "bb1",
+          "pinId": "a9"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-minus-9"
+        },
+        "color": "#2f7df6",
+        "waypoints": []
+      },
+      {
+        "id": "w6",
+        "from": {
+          "partId": "bb1",
+          "pinId": "a15"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-minus-15"
+        },
+        "color": "#2f7df6",
+        "waypoints": []
+      },
+      {
+        "id": "w7",
+        "from": {
+          "partId": "bb1",
+          "pinId": "a21"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-minus-21"
+        },
+        "color": "#2f7df6",
+        "waypoints": []
+      },
+      {
+        "id": "w8",
+        "from": {
+          "partId": "bb1",
+          "pinId": "a31"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "top-minus-31"
+        },
+        "color": "#2f7df6",
+        "waypoints": []
+      },
+      {
+        "id": "w9",
+        "from": {
+          "partId": "uno",
+          "pinId": "D2"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "a19"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 158,
+            "y": 55
+          },
+          {
+            "x": 630,
+            "y": 55
+          }
+        ]
+      },
+      {
+        "id": "w10",
+        "from": {
+          "partId": "uno",
+          "pinId": "D9"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "a26"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 298,
+            "y": 45
+          },
+          {
+            "x": 700,
+            "y": 45
+          }
+        ]
+      },
+      {
+        "id": "w11",
+        "from": {
+          "partId": "uno",
+          "pinId": "D10"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "a28"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 318,
+            "y": 35
+          },
+          {
+            "x": 720,
+            "y": 35
+          }
+        ]
+      },
+      {
+        "id": "w12",
+        "from": {
+          "partId": "uno",
+          "pinId": "D11"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "a29"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 338,
+            "y": 25
+          },
+          {
+            "x": 730,
+            "y": 25
+          }
+        ]
+      },
+      {
+        "id": "w13",
+        "from": {
+          "partId": "uno",
+          "pinId": "A0"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "a5"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 278,
+            "y": 350
+          },
+          {
+            "x": 426,
+            "y": 350
+          },
+          {
+            "x": 426,
+            "y": 75
+          },
+          {
+            "x": 490,
+            "y": 75
+          }
+        ]
+      },
+      {
+        "id": "w14",
+        "from": {
+          "partId": "uno",
+          "pinId": "A1"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "a14"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 298,
+            "y": 330
+          },
+          {
+            "x": 416,
+            "y": 330
+          },
+          {
+            "x": 416,
+            "y": 65
+          },
+          {
+            "x": 580,
+            "y": 65
+          }
+        ]
+      },
+      {
+        "id": "w15",
+        "from": {
+          "partId": "ldr1",
+          "pinId": "1"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "d4"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w16",
+        "from": {
+          "partId": "ldr1",
+          "pinId": "2"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "d5"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w17",
+        "from": {
+          "partId": "r1",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e5"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w18",
+        "from": {
+          "partId": "r1",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e9"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w19",
+        "from": {
+          "partId": "pot1",
+          "pinId": "1"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e13"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w20",
+        "from": {
+          "partId": "pot1",
+          "pinId": "2"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e14"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w21",
+        "from": {
+          "partId": "pot1",
+          "pinId": "3"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e15"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w22",
+        "from": {
+          "partId": "btn1",
+          "pinId": "1A"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e19"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w23",
+        "from": {
+          "partId": "btn1",
+          "pinId": "1B"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "f19"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w24",
+        "from": {
+          "partId": "btn1",
+          "pinId": "2A"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e21"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w25",
+        "from": {
+          "partId": "btn1",
+          "pinId": "2B"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "f21"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w26",
+        "from": {
+          "partId": "rgb1",
+          "pinId": "r"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "b30"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w27",
+        "from": {
+          "partId": "rgb1",
+          "pinId": "com"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "b31"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w28",
+        "from": {
+          "partId": "rgb1",
+          "pinId": "g"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "b32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w29",
+        "from": {
+          "partId": "rgb1",
+          "pinId": "b"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "b33"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w30",
+        "from": {
+          "partId": "r2",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "c26"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w31",
+        "from": {
+          "partId": "r2",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "c30"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w32",
+        "from": {
+          "partId": "r3",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "d28"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w33",
+        "from": {
+          "partId": "r3",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "d32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w34",
+        "from": {
+          "partId": "r4",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e29"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "w35",
+        "from": {
+          "partId": "r4",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "bb1",
+          "pinId": "e33"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-599603a8",
+        "from": {
+          "partId": "arduino-uno-6b96a060",
+          "pinId": "D13"
+        },
+        "to": {
+          "partId": "resistor-783f8eaf",
+          "pinId": "lead1"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1268,
+            "y": 25
+          },
+          {
+            "x": 1390,
+            "y": 25
+          }
+        ]
+      },
+      {
+        "id": "wire-9248e6b9",
+        "from": {
+          "partId": "resistor-783f8eaf",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "led-5e475953",
+          "pinId": "anode"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1520,
+            "y": 79
+          }
+        ]
+      },
+      {
+        "id": "wire-0dcd1633",
+        "from": {
+          "partId": "led-5e475953",
+          "pinId": "cathode"
+        },
+        "to": {
+          "partId": "arduino-uno-6b96a060",
+          "pinId": "GND"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1530,
+            "y": 279
+          },
+          {
+            "x": 1048,
+            "y": 279
+          }
+        ]
+      },
+      {
+        "id": "wire-41296c84",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "a20"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1668,
+            "y": 25
+          },
+          {
+            "x": 2150,
+            "y": 25
+          }
+        ]
+      },
+      {
+        "id": "wire-25b4fb46",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D3"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "a26"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1688,
+            "y": 40
+          },
+          {
+            "x": 2210,
+            "y": 40
+          }
+        ]
+      },
+      {
+        "id": "wire-b81694dd",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D4"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j20"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1708,
+            "y": 365
+          },
+          {
+            "x": 2150,
+            "y": 365
+          }
+        ]
+      },
+      {
+        "id": "wire-909331ad",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D5"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j26"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1728,
+            "y": 350
+          },
+          {
+            "x": 2210,
+            "y": 350
+          }
+        ]
+      },
+      {
+        "id": "wire-eb001fea",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D6"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1748,
+            "y": 335
+          },
+          {
+            "x": 2270,
+            "y": 335
+          }
+        ]
+      },
+      {
+        "id": "wire-457bd456",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D7"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "a32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1768,
+            "y": 55
+          },
+          {
+            "x": 2270,
+            "y": 55
+          }
+        ]
+      },
+      {
+        "id": "wire-c9e654ac",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D8"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "a38"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1788,
+            "y": 70
+          },
+          {
+            "x": 2330,
+            "y": 70
+          }
+        ]
+      },
+      {
+        "id": "wire-5bde06ef",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "D9"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j38"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1808,
+            "y": 380
+          },
+          {
+            "x": 2330,
+            "y": 380
+          }
+        ]
+      },
+      {
+        "id": "wire-895ded81",
+        "from": {
+          "partId": "arduino-uno-ca2c6492",
+          "pinId": "GND"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "top-minus-45"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 1590,
+            "y": 305
+          },
+          {
+            "x": 1590,
+            "y": 395
+          },
+          {
+            "x": 2400,
+            "y": 395
+          }
+        ]
+      },
+      {
+        "id": "wire-73e4b414",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "c24"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "a"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2190,
+            "y": 80
+          },
+          {
+            "x": 2090,
+            "y": 80
+          }
+        ]
+      },
+      {
+        "id": "wire-3e583df6",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "c30"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "b"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2250,
+            "y": 90
+          },
+          {
+            "x": 2100,
+            "y": 90
+          }
+        ]
+      },
+      {
+        "id": "wire-fa751212",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "h24"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "c"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2190,
+            "y": 415
+          },
+          {
+            "x": 2090,
+            "y": 415
+          }
+        ]
+      },
+      {
+        "id": "wire-4663daa3",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "h30"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "d"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2250,
+            "y": 425
+          },
+          {
+            "x": 2070,
+            "y": 425
+          }
+        ]
+      },
+      {
+        "id": "wire-a0867c34",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "h36"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "e"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2310,
+            "y": 435
+          },
+          {
+            "x": 2060,
+            "y": 435
+          }
+        ]
+      },
+      {
+        "id": "wire-d3658708",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "c36"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "f"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2310,
+            "y": 100
+          },
+          {
+            "x": 2070,
+            "y": 100
+          }
+        ]
+      },
+      {
+        "id": "wire-fa10326d",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "c42"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "g"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2370,
+            "y": 110
+          },
+          {
+            "x": 2060,
+            "y": 110
+          }
+        ]
+      },
+      {
+        "id": "wire-0a795096",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "h42"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "dp"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2370,
+            "y": 445
+          },
+          {
+            "x": 2100,
+            "y": 445
+          }
+        ]
+      },
+      {
+        "id": "wire-918f1411",
+        "from": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "top-minus-12"
+        },
+        "to": {
+          "partId": "seven-segment-e754e284",
+          "pinId": "common"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2070,
+            "y": 165
+          },
+          {
+            "x": 2080,
+            "y": 165
+          }
+        ]
+      },
+      {
+        "id": "wire-72dc068e",
+        "from": {
+          "partId": "resistor-509a943b",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e20"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-b5feee12",
+        "from": {
+          "partId": "resistor-509a943b",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e24"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-ec5d70a3",
+        "from": {
+          "partId": "resistor-bdd38682",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e26"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-3a4d66e5",
+        "from": {
+          "partId": "resistor-bdd38682",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e30"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-f3d16351",
+        "from": {
+          "partId": "resistor-cc3f9dac",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-04d318b5",
+        "from": {
+          "partId": "resistor-cc3f9dac",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e36"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-b4ad3ae4",
+        "from": {
+          "partId": "resistor-a579e09a",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e38"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-d09120c6",
+        "from": {
+          "partId": "resistor-a579e09a",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "e42"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-8d0fc735",
+        "from": {
+          "partId": "resistor-fdaa9f3d",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j20"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-7051b7d9",
+        "from": {
+          "partId": "resistor-fdaa9f3d",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j24"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-cc04d61c",
+        "from": {
+          "partId": "resistor-fdbc5968",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j26"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-6eae8121",
+        "from": {
+          "partId": "resistor-fdbc5968",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j30"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-069043ec",
+        "from": {
+          "partId": "resistor-2d396fe0",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-acccbf34",
+        "from": {
+          "partId": "resistor-2d396fe0",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j36"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-1e825623",
+        "from": {
+          "partId": "resistor-4dff294b",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j38"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-31a41f02",
+        "from": {
+          "partId": "resistor-4dff294b",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-95b988ad",
+          "pinId": "j42"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-654b7260",
+        "from": {
+          "partId": "arduino-uno-8f3aacb4",
+          "pinId": "D13"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "a8"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2778,
+            "y": 65
+          },
+          {
+            "x": 2920,
+            "y": 65
+          }
+        ]
+      },
+      {
+        "id": "wire-e5ea8694",
+        "from": {
+          "partId": "resistor-f9a7eff7",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "e8"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-1171be0f",
+        "from": {
+          "partId": "resistor-f9a7eff7",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "e12"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-486403ec",
+        "from": {
+          "partId": "led-7663ad72",
+          "pinId": "anode"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "d12"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2960,
+            "y": 110
+          },
+          {
+            "x": 2960,
+            "y": 150
+          }
+        ]
+      },
+      {
+        "id": "wire-e0527f62",
+        "from": {
+          "partId": "led-7663ad72",
+          "pinId": "cathode"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "top-minus-17"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-389699ec",
+        "from": {
+          "partId": "arduino-uno-8f3aacb4",
+          "pinId": "D12"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "a18"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2758,
+            "y": 45
+          },
+          {
+            "x": 3020,
+            "y": 45
+          }
+        ]
+      },
+      {
+        "id": "wire-5c280c7c",
+        "from": {
+          "partId": "resistor-fc39ea79",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "e18"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-e6d46c60",
+        "from": {
+          "partId": "resistor-fc39ea79",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "e22"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-9eabb689",
+        "from": {
+          "partId": "led-bc7b44bc",
+          "pinId": "anode"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "d22"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 3060,
+            "y": 110
+          },
+          {
+            "x": 3060,
+            "y": 150
+          }
+        ]
+      },
+      {
+        "id": "wire-c6df8d1d",
+        "from": {
+          "partId": "led-bc7b44bc",
+          "pinId": "cathode"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "top-minus-27"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-a682bedc",
+        "from": {
+          "partId": "arduino-uno-8f3aacb4",
+          "pinId": "D11"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "a28"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2738,
+            "y": 25
+          },
+          {
+            "x": 3120,
+            "y": 25
+          }
+        ]
+      },
+      {
+        "id": "wire-589ac5ea",
+        "from": {
+          "partId": "resistor-5e669ecb",
+          "pinId": "lead1"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "e28"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-32aaf92f",
+        "from": {
+          "partId": "resistor-5e669ecb",
+          "pinId": "lead2"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "e32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-5405af6f",
+        "from": {
+          "partId": "led-61e4d178",
+          "pinId": "anode"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "d32"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 3160,
+            "y": 110
+          },
+          {
+            "x": 3160,
+            "y": 150
+          }
+        ]
+      },
+      {
+        "id": "wire-a19e85aa",
+        "from": {
+          "partId": "led-61e4d178",
+          "pinId": "cathode"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "top-minus-37"
+        },
+        "color": "#6fb3ff",
+        "waypoints": []
+      },
+      {
+        "id": "wire-b9c2203e",
+        "from": {
+          "partId": "arduino-uno-8f3aacb4",
+          "pinId": "GND"
+        },
+        "to": {
+          "partId": "breadboard-559e31ea",
+          "pinId": "top-minus-1"
+        },
+        "color": "#6fb3ff",
+        "waypoints": [
+          {
+            "x": 2558,
+            "y": 310
+          },
+          {
+            "x": 2820,
+            "y": 310
+          },
+          {
+            "x": 2820,
+            "y": 90
+          },
+          {
+            "x": 2850,
+            "y": 90
+          }
+        ]
+      }
+    ],
+    "notes": []
+  },
+  "sketch": "const int LDR_PIN = A0;\nconst int POT_PIN = A1;\nconst int BUTTON_PIN = 2;\nconst int RED_PIN = 9;\nconst int GREEN_PIN = 10;\nconst int BLUE_PIN = 11;\n\nbool isActive = true;\nint lastButtonState = HIGH;\nint currentButtonState = HIGH;\nunsigned long lastDebounceTime = 0;\nconst unsigned long debounceDelay = 50;\n\nvoid setup() {\n  pinMode(RED_PIN, OUTPUT);\n  pinMode(GREEN_PIN, OUTPUT);\n  pinMode(BLUE_PIN, OUTPUT);\n  pinMode(BUTTON_PIN, INPUT_PULLUP);\n  Serial.begin(9600);\n}\n\nvoid hsvToRgb(float h, float s, float v, int &r, int &g, int &b) {\n  float c = v * s;\n  float x = c * (1 - abs(fmod(h / 60.0, 2) - 1));\n  float m = v - c;\n  float r1, g1, b1;\n\n  if (h >= 0 && h < 60) {\n    r1 = c; g1 = x; b1 = 0;\n  } else if (h >= 60 && h < 120) {\n    r1 = x; g1 = c; b1 = 0;\n  } else if (h >= 120 && h < 180) {\n    r1 = 0; g1 = c; b1 = x;\n  } else if (h >= 180 && h < 240) {\n    r1 = 0; g1 = x; b1 = c;\n  } else if (h >= 240 && h < 300) {\n    r1 = x; g1 = 0; b1 = c;\n  } else {\n    r1 = c; g1 = 0; b1 = x;\n  }\n\n  r = (r1 + m) * 255;\n  g = (g1 + m) * 255;\n  b = (b1 + m) * 255;\n}\n\nvoid setRgbColor(int r, int g, int b) {\n  analogWrite(RED_PIN, r);\n  analogWrite(GREEN_PIN, g);\n  analogWrite(BLUE_PIN, b);\n}\n\nvoid loop() {\n  int reading = digitalRead(BUTTON_PIN);\n\n  if (reading != lastButtonState) {\n    lastDebounceTime = millis();\n  }\n\n  if ((millis() - lastDebounceTime) > debounceDelay) {\n    if (reading != currentButtonState) {\n      currentButtonState = reading;\n      if (currentButtonState == LOW) {\n        isActive = !isActive;\n      }\n    }\n  }\n  lastButtonState = reading;\n\n  if (!isActive) {\n    setRgbColor(0, 0, 0);\n    Serial.println(\"INACTIVE\");\n    delay(100);\n    return;\n  }\n\n  int ldrTotal = 0;\n  for (int i = 0; i < 5; i++) {\n    ldrTotal += analogRead(LDR_PIN);\n    delay(5);\n  }\n  int ldrValue = ldrTotal / 5;\n\n  int potTotal = 0;\n  for (int i = 0; i < 5; i++) {\n    potTotal += analogRead(POT_PIN);\n    delay(5);\n  }\n  int potValue = potTotal / 5;\n\n  float hue = map(potValue, 0, 1023, 0, 360);\n\n  int darkThreshold = 800;\n  int brightThreshold = 200;\n  float brightness;\n\n  if (ldrValue <= brightThreshold) {\n    brightness = 0;\n  } else if (ldrValue >= darkThreshold) {\n    brightness = 1.0;\n  } else {\n    brightness = (float)map(ldrValue, brightThreshold, darkThreshold, 0, 100) / 100.0;\n  }\n\n  int r, g, b;\n  hsvToRgb(hue, 1.0, brightness, r, g, b);\n  setRgbColor(r, g, b);\n\n  Serial.print(\"ACTIVE | LDR: \");\n  Serial.print(ldrValue);\n  Serial.print(\" | Pot: \");\n  Serial.print(potValue);\n  Serial.print(\" | Hue: \");\n  Serial.print(hue);\n  Serial.print(\" | Brightness: \");\n  Serial.print(brightness);\n  Serial.print(\" | RGB: \");\n  Serial.print(r); Serial.print(\",\");\n  Serial.print(g); Serial.print(\",\");\n  Serial.println(b);\n\n  delay(50);\n}\n"
+}

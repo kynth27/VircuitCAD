@@ -1,0 +1,6 @@
+{
+  "rgb-color-lamp-ldr-pot.vcc": {
+    "title": "RGB Color Lamp (LDR + Pot)",
+    "description": "RGB LED + LDR as main parts"
+  }
+}

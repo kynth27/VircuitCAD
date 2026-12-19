@@ -3,6 +3,7 @@ import { Icon } from "./Icon.tsx";
 
 export interface StarterModalProps {
   onClose: () => void;
+  onLoadSample: (fileName: string) => void;
 }
 
 const STARTER_CATEGORIES = [
@@ -18,60 +19,39 @@ const STARTERS = [
     category: "uno",
     title: "Blink",
     description: "Flash the built-in LED on and off.",
-    fileName: "uno-blink.vcc",
-  },
-  {
-    id: "uno-button-led",
-    category: "uno",
-    title: "Button LED",
-    description: "Turn an LED on when a button is pressed.",
-    fileName: "uno-button-led.vcc",
+    fileName: "blink-led.vcc",
   },
   {
     id: "uno-traffic-light",
     category: "uno",
     title: "Traffic Light",
     description: "A three-light traffic signal with timed states.",
-    fileName: "uno-traffic-light.vcc",
+    fileName: "traffic-light.vcc",
   },
   {
-    id: "uno-servo",
-    category: "uno",
-    title: "Servo Sweep",
-    description: "Sweep a servo motor back and forth.",
-    fileName: "uno-servo.vcc",
+    id: "uno-potentiometer",
+    category: "inputs",
+    title: "Potentiometer",
+    description: "Read an analog input from a potentiometer.",
+    fileName: "potentiometer.vcc",
   },
   {
-    id: "uno-millis-timer",
-    category: "uno",
-    title: "Millis Timer",
-    description: "Non-blocking timer using millis().",
-    fileName: "uno-millis-timer.vcc",
+    id: "uno-seven-segment",
+    category: "outputs",
+    title: "Seven Segment Counter",
+    description: "Count up on a seven-segment display.",
+    fileName: "seven-segment-counter.vcc",
   },
   {
-    id: "uno-ultrasonic",
-    category: "uno",
-    title: "Ultrasonic Distance",
-    description: "Measure distance with an HC-SR04 sensor.",
-    fileName: "uno-ultrasonic.vcc",
-  },
-  {
-    id: "uno-ldr",
-    category: "uno",
-    title: "LDR Night Light",
-    description: "Turn on an LED when it gets dark.",
-    fileName: "uno-ldr.vcc",
-  },
-  {
-    id: "uno-lcd-hello",
-    category: "uno",
-    title: "LCD Hello World",
-    description: "Display text on a 16x2 LCD.",
-    fileName: "uno-lcd-hello.vcc",
+    id: "uno-rgb-lamp",
+    category: "outputs",
+    title: "RGB Color Lamp (LDR + Pot)",
+    description: "RGB LED + LDR as main parts.",
+    fileName: "rgb-color-lamp-ldr-pot.vcc",
   },
 ];
 
-export function StarterModal({ onClose }: StarterModalProps) {
+export function StarterModal({ onClose, onLoadSample }: StarterModalProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
@@ -160,6 +140,7 @@ export function StarterModal({ onClose }: StarterModalProps) {
                       className="cb-starter"
                       onClick={() => {
                         onClose();
+                        onLoadSample(starter.fileName);
                       }}
                     >
                       <div style={{ fontSize: 13, fontWeight: 600, color: "#edf5ff" }}>

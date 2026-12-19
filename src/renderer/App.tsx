@@ -35,7 +35,7 @@ function App() {
   const { theme, toggle } = useThemeStore();
   const { start, stop, status, error: simError, errorStack: simErrorStack } = useSimStore();
   const { build, phase } = useSketchStore();
-  const { newProject, saveProject, currentProjectName, isDirty } = useProjectStore();
+  const { newProject, saveProject, openProject, currentProjectName, isDirty } = useProjectStore();
   const { addPart } = useCircuitStore();
 
   const simulating = status === "running" || status === "preparing";
@@ -97,6 +97,14 @@ function App() {
   const handleDragStart = (e: React.DragEvent, type: string) => {
     e.dataTransfer.setData("application/x-vircuitcad-part", type);
     e.dataTransfer.effectAllowed = "copy";
+  };
+
+  const handleLoadSample = async (fileName: string) => {
+    const api = (window as any).api;
+    const opened = await api.openSample({ name: fileName });
+    if (opened && opened.kind === "project" && opened.project) {
+      openProject(opened.path, opened.project);
+    }
   };
 
   return (
@@ -324,7 +332,12 @@ function App() {
       <LibraryManagerDialog open={librariesOpen} onClose={() => setLibrariesOpen(false)} />
       {aboutOpen && <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />}
       {shortcutsOpen && <ShortcutHelp onClose={() => setShortcutsOpen(false)} />}
-      {startersOpen && <StarterModal onClose={() => setStartersOpen(false)} />}
+      {startersOpen && (
+        <StarterModal
+          onClose={() => setStartersOpen(false)}
+          onLoadSample={handleLoadSample}
+        />
+      )}
     </div>
   );
 }
