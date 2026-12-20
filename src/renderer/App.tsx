@@ -107,6 +107,14 @@ function App() {
     }
   };
 
+  const handleAppendSample = async (fileName: string) => {
+    const api = (window as any).api;
+    const opened = await api.openSample({ name: fileName });
+    if (opened && opened.kind === "project" && opened.project) {
+      useCircuitStore.getState().appendDocument(opened.project);
+    }
+  };
+
   return (
     <div className="cb-shell" data-testid="app-shell">
       {/* Top bar */}
@@ -336,6 +344,7 @@ function App() {
         <StarterModal
           onClose={() => setStartersOpen(false)}
           onLoadSample={handleLoadSample}
+          onAppendSample={handleAppendSample}
         />
       )}
     </div>

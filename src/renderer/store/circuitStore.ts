@@ -60,6 +60,7 @@ interface CircuitState {
   undo: () => void;
   redo: () => void;
   replaceDocument: (document: CircuitDocument) => void;
+  appendDocument: (source: CircuitDocument) => void;
 }
 
 let clipboardParts: Part[] = [];
@@ -544,7 +545,7 @@ export const useCircuitStore = create<CircuitState>()((set, get) => {
       });
     },
 
-    appendDocument(source: string) {
+    appendDocument(source: CircuitDocument) {
       const parsed = circuitDocumentSchema.parse(source);
       const document = get().document;
       const boundsOf = (parts: Part[]) => {

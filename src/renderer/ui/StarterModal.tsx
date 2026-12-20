@@ -4,6 +4,7 @@ import { Icon } from "./Icon.tsx";
 export interface StarterModalProps {
   onClose: () => void;
   onLoadSample: (fileName: string) => void;
+  onAppendSample: (fileName: string) => void;
 }
 
 const STARTER_CATEGORIES = [
@@ -51,7 +52,7 @@ const STARTERS = [
   },
 ];
 
-export function StarterModal({ onClose, onLoadSample }: StarterModalProps) {
+export function StarterModal({ onClose, onLoadSample, onAppendSample }: StarterModalProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
@@ -134,22 +135,38 @@ export function StarterModal({ onClose, onLoadSample }: StarterModalProps) {
                 <p className="cb-starter-group-blurb">{group.blurb}</p>
                 <div className="cb-starters-grid">
                   {group.items.map((starter) => (
-                    <button
-                      key={starter.id}
-                      type="button"
-                      className="cb-starter"
-                      onClick={() => {
-                        onClose();
-                        onLoadSample(starter.fileName);
-                      }}
-                    >
+                    <div key={starter.id} className="cb-starter" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: "#edf5ff" }}>
                         {starter.title}
                       </div>
-                      <div style={{ fontSize: 11, color: "#a8c0db" }}>
+                      <div style={{ fontSize: 11, color: "#a8c0db", flex: 1 }}>
                         {starter.description}
                       </div>
-                    </button>
+                      <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                        <button
+                          type="button"
+                          className="cb-toolbar-button"
+                          onClick={() => {
+                            onClose();
+                            onAppendSample(starter.fileName);
+                          }}
+                          title="Add this sample to the current canvas"
+                        >
+                          ADD
+                        </button>
+                        <button
+                          type="button"
+                          className="cb-toolbar-button"
+                          onClick={() => {
+                            onClose();
+                            onLoadSample(starter.fileName);
+                          }}
+                          title="Replace the current canvas with this sample"
+                        >
+                          REPLACE
+                        </button>
+                      </div>
+                    </div>
                   ))}
                 </div>
               </section>
