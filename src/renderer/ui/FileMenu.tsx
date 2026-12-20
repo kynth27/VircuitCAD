@@ -6,11 +6,12 @@ export interface FileMenuProps {
   onShowTour: () => void;
   onShowShortcuts: () => void;
   onShowSamples: () => void;
+  onShowAbout: () => void;
   onExportPng?: () => void;
   onExportPdf?: () => void;
 }
 
-export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onExportPng, onExportPdf }: FileMenuProps) {
+export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbout, onExportPng, onExportPdf }: FileMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -107,8 +108,9 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onExportP
             role="menuitem"
             data-testid="file-revert"
             disabled
+            title="Not available yet"
           >
-            Revert
+            Revert to saved
           </button>
           <div className="cb-menu-separator" />
           <button
@@ -131,7 +133,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onExportP
           <button
             type="button"
             role="menuitem"
-            data-testid="file-menu-tour"
+            data-testid="show-tour"
             onClick={() => run(onShowTour)}
           >
             Show tour
@@ -148,7 +150,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onExportP
             type="button"
             role="menuitem"
             data-testid="menu-about"
-            onClick={() => run(() => {})}
+            onClick={() => run(onShowAbout)}
           >
             About VircuitCAD
           </button>

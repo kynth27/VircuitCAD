@@ -2899,3 +2899,11 @@ button:disabled {
     --cb-canvas-grid-strong: #334155;
   }
 }
+
+/* Added for reconstructed source parity */
+.cb-starters-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:24px 24px 16px;border-bottom:1px solid var(--cb-border)}
+.cb-toolbar-button{padding:6px 10px;color:var(--cb-text);font:inherit;font-size:12px;background:var(--cb-surface-raised);border:1px solid var(--cb-border);border-radius:var(--cb-radius-sm);cursor:pointer}
+.cb-toolbar-button:hover{background:var(--cb-surface-hover);border-color:var(--cb-border-strong)}
+.cb-starter-actions{display:flex;gap:8px;margin-top:auto;padding-top:8px}
+.cb-starter-card-blurb{margin:0;color:var(--cb-text-muted);font-size:11.5px;line-height:1.45}
+.cb-damage-count{margin-left:6px;color:var(--cb-text-faint);font-size:11px}

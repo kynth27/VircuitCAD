@@ -230,9 +230,10 @@ function App() {
 
         <div className="cb-topbar-actions">
           <FileMenu
-            onShowTour={() => setShortcutsOpen(false)}
+            onShowTour={() => { /* keep no-op placeholder for now */ }}
             onShowShortcuts={() => setShortcutsOpen(true)}
             onShowSamples={() => setStartersOpen(true)}
+            onShowAbout={() => setAboutOpen(true)}
             onExportPng={() => { void exportCanvasPng(); }}
             onExportPdf={() => { void exportSchematicPdf(); }}
           />
