@@ -15,7 +15,7 @@ import { useViewportStore } from "./store/viewportStore";
 import { useSimStore } from "./store/simStore";
 import { useSketchStore } from "./store/sketchStore";
 import { useProjectStore } from "./store/projectStore";
-import { useCircuitStore } from "./store/circuitStore";
+import { useCircuitStore, buildNetlist } from "./store/circuitStore";
 import { useSerialStore } from "./store/serialStore";
 import { allDefinitions } from "./parts/definitions";
 import { AboutDialog } from "./ui/AboutDialog";
@@ -108,6 +108,52 @@ async function exportSchematicPdf() {
   await api?.exportPdf?.({ name: (useProjectStore.getState().currentProjectName ?? "schematic"), data: base64, path: null });
 }
 
+/** Help dropdown: links to keyboard shortcuts and About / toolchain info. */
+function HelpMenu({ onShowShortcuts, onShowAbout }: { onShowShortcuts: () => void; onShowAbout: () => void }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  const run = (action: () => void) => {
+    setOpen(false);
+    action();
+  };
+
+  return (
+    <div className="cb-menu-root" ref={rootRef}>
+      <button
+        type="button"
+        className="cb-button"
+        data-testid="help-menu-toggle"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        Help <Icon name="chevron" />
+      </button>
+      {open && (
+        <div className="cb-menu" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="help-shortcuts"
+            onClick={() => run(onShowShortcuts)}
+          >
+            Keyboard shortcuts
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="help-about"
+            onClick={() => run(onShowAbout)}
+          >
+            About VircuitCAD
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function App() {
   const [view, setView] = useState<"circuit" | "schematic">("circuit");
   const [codeOpen, setCodeOpen] = useState(false);
@@ -123,6 +169,8 @@ function App() {
   const { theme, toggle } = useThemeStore();
   const { start, stop, status, error: simError, errorStack: simErrorStack } = useSimStore();
   const { build, phase } = useSketchStore();
+  const toolchain = useSketchStore((state) => state.toolchain);
+  const [electronVersion, setElectronVersion] = useState<string | null>(null);
   const { newProject, saveProject, saveProjectAs, openProject, currentProjectName, isDirty } = useProjectStore();
   const { addPart } = useCircuitStore();
 
@@ -137,7 +185,8 @@ function App() {
           : "not simulating";
 
   const doc = useCircuitStore.getState().document;
-  const sceneCounts = `${doc.parts.length} part${doc.parts.length === 1 ? "" : "s"} · ${doc.wires.length} wire${doc.wires.length === 1 ? "" : "s"}`;
+  const netCount = buildNetlist(doc).netCount;
+  const sceneCounts = `${doc.parts.length} part${doc.parts.length === 1 ? "" : "s"} · ${doc.wires.length} wire${doc.wires.length === 1 ? "" : "s"} · ${netCount} net${netCount === 1 ? "" : "s"}`;
 
   useEffect(() => {
     applyStoredTheme();
@@ -174,6 +223,21 @@ function App() {
     const offErr = typeof api?.onFileOpenError === "function" ? api.onFileOpenError((msg: string) => { console.error(msg); }) : () => {};
     return () => { cancelled = true; offOpened?.(); offErr?.(); };
   }, [openProject]);
+
+  // Refresh toolchain status so the status bar readout is available.
+  useEffect(() => {
+    const api = (window as any).api;
+    void useSketchStore.getState().refreshToolchain();
+    if (typeof api?.electronVersion === "function") {
+      const version = api.electronVersion();
+      if (version) setElectronVersion(version);
+    }
+  }, []);
+
+  // Keep the OS title bar in sync with the open project.
+  useEffect(() => {
+    document.title = `${currentProjectName ?? "untitled"} — CircuitCAD`;
+  }, [currentProjectName]);
 
   /**
    * VC-FILEOP-V2: the main process holds the window open while the user
@@ -304,6 +368,7 @@ function App() {
             onToggleSerial={() => setShowSerial((v) => !v)}
             onToggleBuildOutput={() => setShowBuildOutput((v) => !v)}
           />
+          <HelpMenu onShowShortcuts={() => setShortcutsOpen(true)} onShowAbout={() => setAboutOpen(true)} />
           <button
             type="button"
             className="cb-button"
@@ -435,10 +500,12 @@ function App() {
         </span>
         <span className="cb-status-spacer" />
         <span className="cb-status-item" data-testid="toolchain-status">
-          Toolchain: ready
+          {toolchain?.available && toolchain.avrGcc && toolchain.arduinoCore
+            ? `avr-g++.exe (GCC) ${toolchain.avrGcc} · Arduino core ${toolchain.arduinoCore}`
+            : "Toolchain: not available"}
         </span>
         <span className="cb-status-item" data-testid="ipc-status">
-          <IpcStatus />
+          IPC ok · Electron {electronVersion ?? "—"}
         </span>
       </footer>
 
@@ -599,10 +666,6 @@ function PartsPanel({ onAddPart, onDragStart }: { onAddPart: (type: string, posi
       </div>
     </aside>
   );
-}
-
-function IpcStatus() {
-  return <span>IPC ok</span>;
 }
 
 export default App;

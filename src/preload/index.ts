@@ -103,4 +103,7 @@ contextBridge.exposeInMainWorld("api", {
   onlineInstall(request: { name: string; version: string; target: "user" | "project"; licenseAccepted: boolean }) {
     return ipcRenderer.invoke(IpcChannels.onlineInstall, request);
   },
+  electronVersion() {
+    return process.versions.electron;
+  },
 });
