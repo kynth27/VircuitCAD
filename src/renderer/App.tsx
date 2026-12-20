@@ -122,7 +122,7 @@ function App() {
   const { theme, toggle } = useThemeStore();
   const { start, stop, status, error: simError, errorStack: simErrorStack } = useSimStore();
   const { build, phase } = useSketchStore();
-  const { newProject, saveProject, openProject, currentProjectName, isDirty } = useProjectStore();
+  const { newProject, saveProject, saveProjectAs, openProject, currentProjectName, isDirty } = useProjectStore();
   const { addPart } = useCircuitStore();
 
   const simulating = status === "running" || status === "preparing";
@@ -206,7 +206,7 @@ function App() {
   };
 
   const handleSaveProjectAs = async () => {
-    await saveProject();
+    await saveProjectAs();
   };
 
   const handleAddPart = (type: string) => {
