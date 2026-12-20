@@ -16,12 +16,42 @@ import { useSimStore } from "./store/simStore";
 import { useSketchStore } from "./store/sketchStore";
 import { useProjectStore } from "./store/projectStore";
 import { useCircuitStore } from "./store/circuitStore";
+import { useSerialStore } from "./store/serialStore";
 import { allDefinitions } from "./parts/definitions";
 import { AboutDialog } from "./ui/AboutDialog";
 import { ShortcutHelp } from "./ui/ShortcutHelp";
 import { StarterModal } from "./ui/StarterModal";
 import { FileMenu } from "./ui/FileMenu";
 import { DamageControls } from "./ui/DamageControls";
+
+function BuildOutputPanel() {
+  const { phase, diagnostics, durationMs, buildError } = useSketchStore();
+  return (
+    <div style={{ fontSize: 12, fontFamily: "var(--cb-font-mono, monospace)" }}>
+      <div style={{ marginBottom: 8 }}>Status: {phase}{durationMs != null ? ` (${durationMs} ms)` : ""}</div>
+      {buildError && <div style={{ color: "#e5484d", marginBottom: 8 }}>{buildError}</div>}
+      {diagnostics.length === 0 ? <div style={{ opacity: 0.7 }}>No diagnostics.</div> : diagnostics.map((d, i) => (
+        <div key={i} style={{ color: d.severity === "error" ? "#e5484d" : d.severity === "warning" ? "#e2b93b" : "#8b95a5", marginBottom: 4 }}>
+          [{d.severity}] {d.line != null ? `line ${d.line}: ` : ""}{d.message}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SerialPanel() {
+  const { buffer, clear } = useSerialStore();
+  return (
+    <div>
+      <div style={{ padding: 8, maxHeight: 180, overflow: "auto", fontSize: 12, fontFamily: "var(--cb-font-mono, monospace)", whiteSpace: "pre-wrap" }}>
+        {buffer.lines.length === 0 ? <span style={{ opacity: 0.7 }}>No serial output yet.</span> : buffer.lines.map((l, i) => <div key={i}>{l.text}</div>)}
+      </div>
+      <div style={{ padding: 8, borderTop: "1px solid var(--cb-border,#2a3a52)", display:"flex", justifyContent:"flex-end" }}>
+        <button className="cb-button" onClick={clear}>Clear</button>
+      </div>
+    </div>
+  );
+}
 
 async function exportCanvasPng() {
   const api = (window as any).api;
@@ -86,6 +116,8 @@ function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [startersOpen, setStartersOpen] = useState(false);
+  const [showSerial, setShowSerial] = useState(false);
+  const [showBuildOutput, setShowBuildOutput] = useState(false);
 
   const { theme, toggle } = useThemeStore();
   const { start, stop, status, error: simError, errorStack: simErrorStack } = useSimStore();
@@ -109,6 +141,38 @@ function App() {
   useEffect(() => {
     applyStoredTheme();
   }, []);
+
+  // Load startup file / OS-opened file / recovery prompt
+  useEffect(() => {
+    const api = (window as any).api;
+    let cancelled = false;
+    const applyOpened = async (opened: any) => {
+      if (!opened || cancelled) return;
+      if (opened.kind === "project" && opened.project) {
+        openProject(opened.path, opened.project);
+      } else if (opened.kind === "sketch" && typeof opened.text === "string") {
+        useSketchStore.getState().setSource(opened.text);
+      }
+    };
+    (async () => {
+      try {
+        const launch = await api?.takeLaunchFile?.();
+        await applyOpened(launch);
+      } catch {}
+      try {
+        const rec = await api?.takeRecovery?.();
+        if (rec && rec.project && !cancelled) {
+          // restore silently as unsaved recovered project
+          useCircuitStore.getState().replaceDocument(rec.project.circuit ?? rec.project);
+          if (rec.project.sketch) useSketchStore.getState().setSource(rec.project.sketch);
+          useProjectStore.setState({ currentProjectPath: rec.originalPath ?? null, currentProjectName: rec.project?.name ?? "Recovered project", isDirty: true });
+        }
+      } catch {}
+    })();
+    const offOpened = typeof api?.onFileOpened === "function" ? api.onFileOpened((opened: any) => { void applyOpened(opened); }) : () => {};
+    const offErr = typeof api?.onFileOpenError === "function" ? api.onFileOpenError((msg: string) => { console.error(msg); }) : () => {};
+    return () => { cancelled = true; offOpened?.(); offErr?.(); };
+  }, [openProject]);
 
   /**
    * VC-FILEOP-V2: the main process holds the window open while the user
@@ -236,6 +300,8 @@ function App() {
             onShowAbout={() => setAboutOpen(true)}
             onExportPng={() => { void exportCanvasPng(); }}
             onExportPdf={() => { void exportSchematicPdf(); }}
+            onToggleSerial={() => setShowSerial((v) => !v)}
+            onToggleBuildOutput={() => setShowBuildOutput((v) => !v)}
           />
           <button
             type="button"
@@ -331,6 +397,30 @@ function App() {
         <PartsPanel onAddPart={handleAddPart} onDragStart={handleDragStart} />
       </div>
 
+      {showBuildOutput && (
+        <div style={{ position: "absolute", left: 12, right: 12, bottom: 44, zIndex: 50 }}>
+          <div style={{ background: "var(--cb-surface,#111827)", border: "1px solid var(--cb-border,#2a3a52)", borderRadius: 8, maxHeight: 260, overflow: "auto" }}>
+            <div style={{ padding: "8px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:"1px solid var(--cb-border,#2a3a52)" }}>
+              <strong style={{fontSize:12}}>Build output</strong>
+              <button className="cb-button" onClick={() => setShowBuildOutput(false)}>Hide</button>
+            </div>
+            <div style={{ padding: 10 }}>
+              <BuildOutputPanel />
+            </div>
+          </div>
+        </div>
+      )}
+      {showSerial && (
+        <div style={{ position: "absolute", right: 12, bottom: 44, width: 420, zIndex: 50 }}>
+          <div style={{ background: "var(--cb-surface,#111827)", border: "1px solid var(--cb-border,#2a3a52)", borderRadius: 8, maxHeight: 260, overflow: "hidden" }}>
+            <div style={{ padding: "8px 10px", display:"flex", justifyContent:"space-between", alignItems:"center", borderBottom:"1px solid var(--cb-border,#2a3a52)" }}>
+              <strong style={{fontSize:12}}>Serial monitor</strong>
+              <button className="cb-button" onClick={() => setShowSerial(false)}>Hide</button>
+            </div>
+            <SerialPanel />
+          </div>
+        </div>
+      )}
       {/* Status bar */}
       <footer className="cb-statusbar" data-testid="statusbar">
         <span className="cb-status-item" data-testid="project-status">

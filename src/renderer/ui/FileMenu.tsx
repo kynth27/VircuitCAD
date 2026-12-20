@@ -9,9 +9,11 @@ export interface FileMenuProps {
   onShowAbout: () => void;
   onExportPng?: () => void;
   onExportPdf?: () => void;
+  onToggleSerial?: () => void;
+  onToggleBuildOutput?: () => void;
 }
 
-export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbout, onExportPng, onExportPdf }: FileMenuProps) {
+export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbout, onExportPng, onExportPdf, onToggleSerial, onToggleBuildOutput }: FileMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -107,10 +109,44 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbo
             type="button"
             role="menuitem"
             data-testid="file-revert"
-            disabled
-            title="Not available yet"
+            onClick={() => run(async () => {
+              const { currentProjectPath } = useProjectStore.getState();
+              if (!currentProjectPath) return;
+              const api = (window as any).api;
+              const opened = await api.openPath?.({ path: currentProjectPath });
+              if (opened && opened.kind === "project" && opened.project) {
+                useProjectStore.getState().openProject(opened.path, opened.project);
+              }
+            })}
           >
             Revert to saved
+          </button>
+          <div className="cb-menu-separator" />
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="export-sketch"
+            onClick={() => run(async () => {
+              const api = (window as any).api;
+              const { useSketchStore } = await import("../store/sketchStore.js");
+              await api?.exportSketch?.({ sketch: useSketchStore.getState().source, path: null });
+            })}
+          >
+            Export sketch (.ino)
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="export-hex"
+            onClick={() => run(async () => {
+              const api = (window as any).api;
+              const { useSketchStore } = await import("../store/sketchStore.js");
+              const hex = useSketchStore.getState().hex;
+              if (!hex) return;
+              await api?.exportHex?.({ hex, path: null });
+            })}
+          >
+            Export program (.hex)
           </button>
           <div className="cb-menu-separator" />
           <button
@@ -128,6 +164,13 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbo
             onClick={() => run(() => onExportPdf?.())}
           >
             Save schematic as PDF…
+          </button>
+          <div className="cb-menu-separator" />
+          <button type="button" role="menuitem" data-testid="toggle-serial" onClick={() => run(() => onToggleSerial?.())}>
+            Serial monitor
+          </button>
+          <button type="button" role="menuitem" data-testid="toggle-build-output" onClick={() => run(() => onToggleBuildOutput?.())}>
+            Build output
           </button>
           <div className="cb-menu-separator" />
           <button
