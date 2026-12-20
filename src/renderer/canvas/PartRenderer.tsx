@@ -133,7 +133,7 @@ function drawLED(ctx: CanvasRenderingContext2D, part: any, definition: PartDefin
     gradient.addColorStop(0, glow.color);
     gradient.addColorStop(1, "transparent");
     ctx.fillStyle = gradient;
-    ctx.globalAlpha = glow.strength * 0.6;
+    ctx.globalAlpha = glow.strength * 0.9;
     ctx.beginPath();
     ctx.arc(cx, cy, lightHaloRadius, 0, Math.PI * 2);
     ctx.fill();

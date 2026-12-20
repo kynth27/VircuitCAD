@@ -26,8 +26,8 @@ export const LED_DRAWING = {
   domeRadius: 10,
   flangeRadius: 11.5,
   legThickness: 1.2,
-  darkHaloRadius: 20,
-  lightHaloRadius: 18,
+  darkHaloRadius: 30,
+  lightHaloRadius: 34,
   lightRingRadius: 16,
   flatCut: 2,
 };
