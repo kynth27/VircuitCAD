@@ -23,6 +23,61 @@ import { StarterModal } from "./ui/StarterModal";
 import { FileMenu } from "./ui/FileMenu";
 import { DamageControls } from "./ui/DamageControls";
 
+async function exportCanvasPng() {
+  const api = (window as any).api;
+  const stage = (window as any).__VIRCUIT_STAGE__;
+  const dataUrl = typeof stage?.toDataURL === "function"
+    ? stage.toDataURL({ pixelRatio: 2, mimeType: "image/png" })
+    : null;
+  if (!dataUrl) {
+    // fallback: capture schematic svg if present
+    const svg = document.querySelector('[data-testid="schematic-svg"]') as SVGSVGElement | null;
+    if (!svg) return;
+    const xml = new XMLSerializer().serializeToString(svg);
+    const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+    const img = new Image();
+    await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(); img.src = svgUrl; });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.ceil(img.width || 1200));
+    canvas.height = Math.max(1, Math.ceil(img.height || 800));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0);
+    await api?.savePng?.({ name: (useProjectStore.getState().currentProjectName ?? "circuit"), dataUrl: canvas.toDataURL("image/png") });
+    return;
+  }
+  await api?.savePng?.({ name: (useProjectStore.getState().currentProjectName ?? "circuit"), dataUrl });
+}
+
+async function exportSchematicPdf() {
+  const api = (window as any).api;
+  const svg = document.querySelector('[data-testid="schematic-svg"]') as SVGSVGElement | null;
+  if (!svg) return;
+  const xml = new XMLSerializer().serializeToString(svg);
+  const svgUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+  const img = new Image();
+  await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(); img.src = svgUrl; });
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.ceil(img.width || 1200));
+  canvas.height = Math.max(1, Math.ceil(img.height || 800));
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(img,0,0);
+  const pngDataUrl = canvas.toDataURL("image/png");
+  // simple PDF via browser print-like jsPDF isn't bundled; save PNG fallback if no pdf API expects bytes differently
+  // main expects base64 pdf data
+  const { jsPDF } = await import("jspdf");
+  const pdf = new jsPDF({ orientation: canvas.width >= canvas.height ? "landscape" : "portrait", unit: "px", format: [canvas.width, canvas.height] });
+  pdf.addImage(pngDataUrl, "PNG", 0, 0, canvas.width, canvas.height);
+  const dataUri = pdf.output("datauristring");
+  const base64 = dataUri.split(",")[1] ?? "";
+  await api?.saveSchematicPdf?.({ name: (useProjectStore.getState().currentProjectName ?? "schematic"), data: base64 });
+}
+
 function App() {
   const [view, setView] = useState<"circuit" | "schematic">("circuit");
   const [codeOpen, setCodeOpen] = useState(false);
@@ -178,6 +233,8 @@ function App() {
             onShowTour={() => setShortcutsOpen(false)}
             onShowShortcuts={() => setShortcutsOpen(true)}
             onShowSamples={() => setStartersOpen(true)}
+            onExportPng={() => { void exportCanvasPng(); }}
+            onExportPdf={() => { void exportSchematicPdf(); }}
           />
           <button
             type="button"

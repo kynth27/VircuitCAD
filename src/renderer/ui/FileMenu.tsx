@@ -6,9 +6,11 @@ export interface FileMenuProps {
   onShowTour: () => void;
   onShowShortcuts: () => void;
   onShowSamples: () => void;
+  onExportPng?: () => void;
+  onExportPdf?: () => void;
 }
 
-export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples }: FileMenuProps) {
+export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onExportPng, onExportPdf }: FileMenuProps) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -62,7 +64,16 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples }: FileMen
             type="button"
             role="menuitem"
             data-testid="file-open"
-            onClick={() => run(() => api.openFile ? api.openFile() : null)}
+            onClick={() => run(async () => {
+              if (!api.openFile) return;
+              const opened = await api.openFile();
+              if (opened && opened.kind === "project" && opened.project) {
+                useProjectStore.getState().openProject(opened.path, opened.project);
+              } else if (opened && opened.kind === "sketch" && typeof opened.text === "string") {
+                const { useSketchStore } = await import("../store/sketchStore.js");
+                useSketchStore.getState().setSource(opened.text);
+              }
+            })}
           >
             Open…
           </button>
@@ -98,6 +109,23 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples }: FileMen
             disabled
           >
             Revert
+          </button>
+          <div className="cb-menu-separator" />
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="export-png"
+            onClick={() => run(() => onExportPng?.())}
+          >
+            Export view as PNG…
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            data-testid="export-pdf"
+            onClick={() => run(() => onExportPdf?.())}
+          >
+            Save schematic as PDF…
           </button>
           <div className="cb-menu-separator" />
           <button

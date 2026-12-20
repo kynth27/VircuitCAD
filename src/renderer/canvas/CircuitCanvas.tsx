@@ -564,7 +564,10 @@ export function CircuitCanvas() {
       onDrop={handleDrop}
     >
       <Stage
-        ref={stageRef}
+        ref={(node) => {
+          stageRef.current = node;
+          (window as any).__VIRCUIT_STAGE__ = node;
+        }}
         width={size.width}
         height={size.height}
         scaleX={viewport.scale}
