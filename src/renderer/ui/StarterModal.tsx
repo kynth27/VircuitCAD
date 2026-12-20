@@ -135,7 +135,7 @@ export function StarterModal({ onClose, onLoadSample, onAppendSample }: StarterM
                 <p className="cb-starter-group-blurb">{group.blurb}</p>
                 <div className="cb-starters-grid">
                   {group.items.map((starter) => (
-                    <div key={starter.id} className="cb-starter" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    <div key={starter.id} className="cb-starter" style={{ display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
                       <div style={{ fontSize: 13, fontWeight: 600, color: "#edf5ff" }}>
                         {starter.title}
                       </div>
