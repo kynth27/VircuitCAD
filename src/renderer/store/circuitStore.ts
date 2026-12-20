@@ -543,6 +543,58 @@ export const useCircuitStore = create<CircuitState>()((set, get) => {
         canRedo: false,
       });
     },
+
+    appendDocument(source: string) {
+      const parsed = circuitDocumentSchema.parse(source);
+      const document = get().document;
+      const boundsOf = (parts: Part[]) => {
+        let minX = Infinity;
+        let minY = Infinity;
+        let maxX = -Infinity;
+        let maxY = -Infinity;
+        for (const part of parts) {
+          minX = Math.min(minX, part.position.x);
+          minY = Math.min(minY, part.position.y);
+          maxX = Math.max(maxX, part.position.x);
+          maxY = Math.max(maxY, part.position.y);
+        }
+        if (!Number.isFinite(minX)) return null;
+        return { minX, minY, maxX, maxY };
+      };
+      const incoming = boundsOf(parsed.parts);
+      const current = boundsOf(document.parts);
+      const offset =
+        incoming === null || current === null
+          ? { x: 0, y: 0 }
+          : { x: current.maxX + 140 - incoming.minX, y: 0 };
+      const partMap: Record<string, string> = {};
+      const incomingParts = parsed.parts.map((part) => {
+        const newId = createId(part.type);
+        partMap[part.id] = newId;
+        return { ...part, id: newId, position: {
+          x: part.position.x + offset.x,
+          y: part.position.y + offset.y,
+        } };
+      });
+      const incomingWires = parsed.wires.map((wire) => {
+        const newFrom = partMap[wire.from.partId] ?? wire.from.partId;
+        const newTo = partMap[wire.to.partId] ?? wire.to.partId;
+        return { ...wire, from: { partId: newFrom, pinId: wire.from.pinId }, to: { partId: newTo, pinId: wire.to.pinId } };
+      });
+      set({
+        document: {
+          ...document,
+          parts: [...document.parts, ...incomingParts],
+          wires: [...document.wires, ...incomingWires],
+        },
+        selectedPartIds: [],
+        selectedWireId: null,
+        selectedNoteId: null,
+        canUndo: true,
+        canRedo: false,
+      });
+      syncHistoryFlags();
+    },
   };
 });
 
