@@ -45,10 +45,10 @@ async function exportCanvasPng() {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0,0,canvas.width,canvas.height);
     ctx.drawImage(img,0,0);
-    await api?.savePng?.({ name: (useProjectStore.getState().currentProjectName ?? "circuit"), dataUrl: canvas.toDataURL("image/png") });
+    await api?.exportPng?.({ name: (useProjectStore.getState().currentProjectName ?? "circuit"), dataUrl: canvas.toDataURL("image/png"), path: null });
     return;
   }
-  await api?.savePng?.({ name: (useProjectStore.getState().currentProjectName ?? "circuit"), dataUrl });
+  await api?.exportPng?.({ name: (useProjectStore.getState().currentProjectName ?? "circuit"), dataUrl, path: null });
 }
 
 async function exportSchematicPdf() {
@@ -75,7 +75,7 @@ async function exportSchematicPdf() {
   pdf.addImage(pngDataUrl, "PNG", 0, 0, canvas.width, canvas.height);
   const dataUri = pdf.output("datauristring");
   const base64 = dataUri.split(",")[1] ?? "";
-  await api?.saveSchematicPdf?.({ name: (useProjectStore.getState().currentProjectName ?? "schematic"), data: base64 });
+  await api?.exportPdf?.({ name: (useProjectStore.getState().currentProjectName ?? "schematic"), data: base64, path: null });
 }
 
 function App() {
