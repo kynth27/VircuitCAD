@@ -583,21 +583,33 @@ export const useCircuitStore = create<CircuitState>()((set, get) => {
       const incomingWires = parsed.wires.map((wire) => {
         const newFrom = partMap[wire.from.partId] ?? wire.from.partId;
         const newTo = partMap[wire.to.partId] ?? wire.to.partId;
-        return { ...wire, from: { partId: newFrom, pinId: wire.from.pinId }, to: { partId: newTo, pinId: wire.to.pinId } };
+        return {
+          ...wire,
+          id: createId("wire"),
+          from: { partId: newFrom, pinId: wire.from.pinId },
+          to: { partId: newTo, pinId: wire.to.pinId },
+          waypoints: (wire.waypoints ?? []).map((p) => ({ x: p.x + offset.x, y: p.y + offset.y })),
+        };
       });
+      const incomingNotes = (parsed.notes ?? []).map((note) => ({
+        ...note,
+        id: createId("note"),
+        position: { x: note.position.x + offset.x, y: note.position.y + offset.y },
+      }));
+      history.push(document);
       set({
         document: {
           ...document,
           parts: [...document.parts, ...incomingParts],
           wires: [...document.wires, ...incomingWires],
+          notes: [...(document.notes ?? []), ...incomingNotes],
         },
         selectedPartIds: [],
         selectedWireId: null,
         selectedNoteId: null,
-        canUndo: true,
-        canRedo: false,
+        canUndo: history.canUndo(),
+        canRedo: history.canRedo(),
       });
-      syncHistoryFlags();
     },
   };
 });
