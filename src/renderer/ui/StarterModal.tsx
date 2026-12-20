@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon.tsx";
 
 export interface StarterModalProps {
@@ -8,43 +8,42 @@ export interface StarterModalProps {
 }
 
 const STARTER_CATEGORIES = [
-  { id: "uno", label: "Arduino Uno", blurb: "Starter circuits for the Arduino Uno board." },
-  { id: "inputs", label: "Inputs", blurb: "Buttons, sensors, and other inputs." },
-  { id: "outputs", label: "Outputs", blurb: "LEDs, motors, and other outputs." },
-  { id: "passives", label: "Passives", blurb: "Resistors, capacitors, and more." },
+  { id: "basics", label: "Basics", blurb: "Simple starter circuits to learn the basics." },
+  { id: "inputs", label: "Inputs", blurb: "Circuits that read sensors and inputs." },
+  { id: "outputs", label: "Outputs", blurb: "Circuits that drive lights and displays." },
 ];
 
 const STARTERS = [
   {
-    id: "uno-blink",
-    category: "uno",
-    title: "Blink",
+    id: "blink-led",
+    category: "basics",
+    title: "Blink LED",
     description: "Flash the built-in LED on and off.",
     fileName: "blink-led.vcc",
   },
   {
-    id: "uno-traffic-light",
-    category: "uno",
+    id: "traffic-light",
+    category: "basics",
     title: "Traffic Light",
     description: "A three-light traffic signal with timed states.",
     fileName: "traffic-light.vcc",
   },
   {
-    id: "uno-potentiometer",
+    id: "potentiometer",
     category: "inputs",
     title: "Potentiometer",
     description: "Read an analog input from a potentiometer.",
     fileName: "potentiometer.vcc",
   },
   {
-    id: "uno-seven-segment",
+    id: "seven-segment-counter",
     category: "outputs",
-    title: "Seven Segment Counter",
+    title: "7-Segment Counter",
     description: "Count up on a seven-segment display.",
     fileName: "seven-segment-counter.vcc",
   },
   {
-    id: "uno-rgb-lamp",
+    id: "rgb-color-lamp-ldr-pot",
     category: "outputs",
     title: "RGB Color Lamp (LDR + Pot)",
     description: "RGB LED + LDR as main parts.",
@@ -56,6 +55,9 @@ export function StarterModal({ onClose, onLoadSample, onAppendSample }: StarterM
   const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [query, setQuery] = useState("");
+  const [expanded, setExpanded] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(STARTER_CATEGORIES.map((c) => [c.id, true])),
+  );
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -68,22 +70,26 @@ export function StarterModal({ onClose, onLoadSample, onAppendSample }: StarterM
 
   const needle = query.trim().toLowerCase();
   const groups = useMemo(() => {
-    const result: Array<{ id: string; label: string; blurb: string; items: typeof STARTERS }> = STARTER_CATEGORIES.map((category) => ({
+    return STARTER_CATEGORIES.map((category) => ({
       ...category,
-      items: STARTERS.filter((s: typeof STARTERS[number]) => s.category === category.id),
+      items: STARTERS.filter((s) => s.category === category.id).filter((s) => {
+        if (needle === "") return true;
+        return (
+          s.title.toLowerCase().includes(needle) ||
+          s.description.toLowerCase().includes(needle)
+        );
+      }),
     })).filter((group) => group.items.length > 0);
-    if (needle !== "") {
-      return result.map((group) => ({
-        ...group,
-        items: group.items.filter(
-          (s) =>
-            s.title.toLowerCase().includes(needle) ||
-            s.description.toLowerCase().includes(needle),
-        ),
-      })).filter((group) => group.items.length > 0);
-    }
-    return result;
-  }, [query]);
+  }, [needle]);
+
+  const allExpanded = groups.length > 0 && groups.every((g) => expanded[g.id]);
+  const toggleGroup = (id: string) => setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
+  const toggleAll = () => {
+    const next = !allExpanded;
+    setExpanded(Object.fromEntries(STARTER_CATEGORIES.map((c) => [c.id, next])));
+  };
+
+  const total = groups.reduce((sum, g) => sum + g.items.length, 0);
 
   return (
     <div
@@ -103,46 +109,73 @@ export function StarterModal({ onClose, onLoadSample, onAppendSample }: StarterM
         <header className="cb-starters-header">
           <div>
             <span className="cb-eyebrow">Sample circuits</span>
-            <h2 id="starters-title">Starters</h2>
+            <h2 id="starters-title" className="cb-starter-title">Sample circuits</h2>
             <p>Open a bundled starter circuit to explore VircuitCAD.</p>
           </div>
           <button
             ref={closeRef}
             type="button"
             className="cb-icon-button"
-            aria-label="Close starters"
+            aria-label="Close sample circuit library"
             onClick={onClose}
           >
             <Icon name="close" />
           </button>
         </header>
-        <div style={{ padding: "0 24px" }}>
+
+        <div className="cb-samples-toolbar">
           <input
+            className="cb-samples-search"
+            data-testid="samples-search"
             type="search"
-            placeholder="Search starters"
+            placeholder="Search sample circuits…"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            style={searchStyle}
           />
+          <div className="cb-samples-actions">
+            <span className="cb-samples-count">{total} circuits</span>
+            <button
+              type="button"
+              className="cb-samples-link-button"
+              data-testid="samples-toggle-all"
+              onClick={toggleAll}
+            >
+              {allExpanded ? "Collapse all" : "Expand all"}
+            </button>
+          </div>
         </div>
-        <div style={{ padding: "12px 24px 20px", overflowY: "auto", maxHeight: "40vh" }}>
-          {groups.length === 0 ? (
-            <p className="cb-placeholder">No starters match the search.</p>
-          ) : (
-            groups.map((group) => (
-              <section key={group.id}>
-                <h3 className="cb-starter-group-title">{group.label}</h3>
-                <p className="cb-starter-group-blurb">{group.blurb}</p>
-                <div className="cb-starters-grid">
+
+        <div className="cb-starter-scroll" data-testid="samples-list">
+          {groups.length === 0 && (
+            <p className="cb-placeholder">No sample circuits match that search.</p>
+          )}
+          {groups.map((group) => (
+            <section
+              key={group.id}
+              className="cb-sample-group"
+              data-testid={`sample-group-${group.id}`}
+            >
+              <button
+                type="button"
+                className="cb-sample-group-header"
+                data-testid={`sample-category-${group.id}`}
+                aria-expanded={Boolean(expanded[group.id])}
+                onClick={() => toggleGroup(group.id)}
+              >
+                <span className={expanded[group.id] ? "cb-chevron is-open" : "cb-chevron"} aria-hidden="true">
+                  <Icon name="chevron" />
+                </span>
+                <span className="cb-sample-group-label">{group.label}</span>
+                <span className="cb-sample-group-count">{group.items.length}</span>
+              </button>
+              <div className="cb-sample-group-body" hidden={!expanded[group.id]}>
+                <p className="cb-starter-category-blurb">{group.blurb}</p>
+                <div className="cb-starter-grid">
                   {group.items.map((starter) => (
-                    <div key={starter.id} className="cb-starter" style={{ display: "flex", flexDirection: "column", gap: 8, textAlign: "left" }}>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: "#edf5ff" }}>
-                        {starter.title}
-                      </div>
-                      <div style={{ fontSize: 11, color: "#a8c0db", flex: 1 }}>
-                        {starter.description}
-                      </div>
-                      <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+                    <div key={starter.id} className="cb-starter-card">
+                      <div className="cb-starter-card-title">{starter.title}</div>
+                      <div className="cb-starter-card-blurb">{starter.description}</div>
+                      <div className="cb-starter-actions">
                         <button
                           type="button"
                           className="cb-toolbar-button"
@@ -169,22 +202,11 @@ export function StarterModal({ onClose, onLoadSample, onAppendSample }: StarterM
                     </div>
                   ))}
                 </div>
-              </section>
-            ))
-          )}
+              </div>
+            </section>
+          ))}
         </div>
       </section>
     </div>
   );
 }
-
-const searchStyle: React.CSSProperties = {
-  width: "100%",
-  padding: "7px 9px",
-  fontSize: 13,
-  color: "#edf5ff",
-  background: "#071120",
-  border: "1px solid #203551",
-  borderRadius: 8,
-  marginBottom: 12,
-};
