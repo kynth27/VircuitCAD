@@ -554,10 +554,13 @@ export const useCircuitStore = create<CircuitState>()((set, get) => {
         let maxX = -Infinity;
         let maxY = -Infinity;
         for (const part of parts) {
+          const def = definitionOf(part.type);
+          const w = def?.size?.width ?? 0;
+          const h = def?.size?.height ?? 0;
           minX = Math.min(minX, part.position.x);
           minY = Math.min(minY, part.position.y);
-          maxX = Math.max(maxX, part.position.x);
-          maxY = Math.max(maxY, part.position.y);
+          maxX = Math.max(maxX, part.position.x + w);
+          maxY = Math.max(maxY, part.position.y + h);
         }
         if (!Number.isFinite(minX)) return null;
         return { minX, minY, maxX, maxY };
