@@ -18,10 +18,11 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbo
   const rootRef = useRef<HTMLDivElement>(null);
 
   const api = (window as any).api;
-  const { newProject, saveProject, saveProjectAs } = useProjectStore();
+  const { newProject, saveProject, saveProjectAs, recentFiles, loadRecent, openRecent, currentProjectPath, isDirty } = useProjectStore();
 
   useEffect(() => {
     if (!open) return;
+    void loadRecent();
     const onPointerDown = (event: MouseEvent) => {
       if (rootRef.current !== null && !rootRef.current.contains(event.target as Node)) setOpen(false);
     };
@@ -75,6 +76,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbo
               } else if (opened && opened.kind === "sketch" && typeof opened.text === "string") {
                 const { useSketchStore } = await import("../store/sketchStore.js");
                 useSketchStore.getState().setSource(opened.text);
+                useProjectStore.setState({ currentProjectPath: opened.path ?? null, currentProjectName: (opened.path ?? "sketch").split("/").pop() ?? "sketch", isDirty: false });
               }
             })}
           >
@@ -86,7 +88,7 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbo
             data-testid="file-samples"
             onClick={() => run(onShowSamples)}
           >
-            Sample circuits…
+            Sample circuit library
           </button>
           <div className="cb-menu-separator" />
           <button
@@ -109,6 +111,8 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbo
             type="button"
             role="menuitem"
             data-testid="file-revert"
+            disabled={currentProjectPath === null || !isDirty}
+            title={currentProjectPath === null ? "This project has never been saved" : "Load the file from disk again"}
             onClick={() => run(async () => {
               const { currentProjectPath } = useProjectStore.getState();
               if (!currentProjectPath) return;
@@ -121,6 +125,23 @@ export function FileMenu({ onShowTour, onShowShortcuts, onShowSamples, onShowAbo
           >
             Revert to saved
           </button>
+          {recentFiles.length > 0 && (
+            <div className="cb-menu-submenu" role="group" aria-label="Recent files">
+              {recentFiles.map((entry) => (
+                <button
+                  key={entry.id}
+                  type="button"
+                  role="menuitem"
+                  className="cb-menu-submenu-item"
+                  data-testid={`file-recent-${entry.id}`}
+                  title={entry.path}
+                  onClick={() => run(() => void openRecent(entry.id))}
+                >
+                  {entry.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="cb-menu-separator" />
           <button
             type="button"

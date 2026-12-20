@@ -5,10 +5,13 @@ import { useViewportStore } from "./viewportStore.js";
 import { useNotificationStore } from "./notificationStore.js";
 import { serializeProject, parseProjectText, type CircuitDocument } from "../../shared/index.js";
 
+interface RecentEntry { id: string; path: string; label: string; }
+
 interface ProjectState {
   currentProjectPath: string | null;
   currentProjectName: string | null;
   isDirty: boolean;
+  recentFiles: RecentEntry[];
 
   newProject: () => void;
   openProject: (path: string, project: CircuitDocument) => void;
@@ -16,6 +19,8 @@ interface ProjectState {
   saveProjectAs: () => Promise<string | null>;
   markClean: () => void;
   markDirty: () => void;
+  loadRecent: () => Promise<void>;
+  openRecent: (id: string) => Promise<void>;
 }
 
 /**
@@ -34,8 +39,9 @@ export function reportWindowState(): void {
 
 export const useProjectStore = create<ProjectState>()((set, get) => ({
   currentProjectPath: null,
-  currentProjectName: null,
+  currentProjectName: "untitled",
   isDirty: false,
+  recentFiles: [],
 
   newProject() {
     useCircuitStore.getState().replaceDocument({ version: 1, parts: [], wires: [], notes: [] });
@@ -62,10 +68,19 @@ void loop() {
   },
 
   openProject(path: string, project: CircuitDocument) {
-    useCircuitStore.getState().replaceDocument(project);
-    useViewportStore.getState().reset();
-    set({ currentProjectPath: path, currentProjectName: (project as any).name ?? "untitled", isDirty: false });
+    const doc = (project as any).circuit ?? project;
+    useCircuitStore.getState().replaceDocument(doc);
+    if (typeof (project as any).sketch === "string") {
+      useSketchStore.getState().setSource((project as any).sketch);
+    }
+    if ((project as any).viewport) {
+      try { useViewportStore.getState().setViewport((project as any).viewport); } catch {}
+    } else {
+      useViewportStore.getState().reset();
+    }
+    set({ currentProjectPath: path, currentProjectName: (project as any).name ?? (project as any)?.metadata?.name ?? "untitled", isDirty: false });
     reportWindowState();
+    void get().loadRecent();
   },
 
   async saveProject(path?: string) {
@@ -88,6 +103,7 @@ void loop() {
       await (window as any).api.saveProject({ project, path: targetPath });
       set({ currentProjectPath: targetPath, isDirty: false });
       reportWindowState();
+      void get().loadRecent();
       useNotificationStore.getState().add({ type: "success", message: "Project saved" });
       return targetPath;
     } catch (error) {
@@ -112,8 +128,9 @@ void loop() {
     try {
       const result = await (window as any).api.saveProject({ project, path: null });
       if (result?.path) {
-        set({ currentProjectPath: result.path, isDirty: false });
+        set({ currentProjectPath: result.path, currentProjectName: (project as any).name ?? get().currentProjectName ?? "untitled", isDirty: false });
         reportWindowState();
+        void get().loadRecent();
         useNotificationStore.getState().add({ type: "success", message: "Project saved" });
         return result.path;
       }
@@ -132,6 +149,32 @@ void loop() {
   markDirty() {
     set({ isDirty: true });
     reportWindowState();
+  },
+
+  async loadRecent() {
+    const api = (window as any).api;
+    if (typeof api?.recentList !== "function") return;
+    try {
+      const entries = await api.recentList();
+      if (Array.isArray(entries)) set({ recentFiles: entries });
+    } catch {}
+  },
+
+  async openRecent(id: string) {
+    const api = (window as any).api;
+    if (typeof api?.recentOpen !== "function") return;
+    try {
+      const opened = await api.recentOpen({ id });
+      if (opened && opened.kind === "project" && opened.project) {
+        get().openProject(opened.path, opened.project);
+        if (opened.project.sketch) useSketchStore.getState().setSource(opened.project.sketch);
+      } else if (opened && opened.kind === "sketch" && typeof opened.text === "string") {
+        useSketchStore.getState().setSource(opened.text);
+      }
+      await get().loadRecent();
+    } catch (error) {
+      useNotificationStore.getState().add({ type: "error", message: `Failed to open recent file: ${error}` });
+    }
   },
 }));
 

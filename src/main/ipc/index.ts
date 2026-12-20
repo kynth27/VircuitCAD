@@ -803,7 +803,7 @@ export function registerIpcHandlers(): void {
   ipcMain.handle(IpcChannels.openPath, async (event, payload) => {
     const request = openPathRequestSchema.parse(payload);
     const path = request.path;
-    if (!join(path).startsWith("/")) // isAbsolute equivalent
+    if (!path || (!path.startsWith("/") && !/^[A-Za-z]:[\\/]/.test(path)))
       throw new (await import("../../shared/index.js")).ProjectFileError("That file path is not valid.");
     if (openKindForPath(path) === null)
       throw new (await import("../../shared/index.js")).ProjectFileError(

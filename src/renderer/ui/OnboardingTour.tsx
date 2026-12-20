@@ -46,7 +46,7 @@ const STEPS = [
   },
 ];
 
-export function OnboardingTour() {
+export function OnboardingTour({ forceOpen = false, onClose }: { forceOpen?: boolean; onClose?: () => void }) {
   const [show, setShow] = useState(false);
   const [step, setStep] = useState(0);
 
@@ -57,11 +57,19 @@ export function OnboardingTour() {
     }
   }, []);
 
+  useEffect(() => {
+    if (forceOpen) {
+      setStep(0);
+      setShow(true);
+    }
+  }, [forceOpen]);
+
   const next = () => {
     if (step < STEPS.length - 1) setStep(step + 1);
     else {
       setShow(false);
       localStorage.setItem("vircuitcad.tour.seen", "true");
+      onClose?.();
     }
   };
 
@@ -72,6 +80,7 @@ export function OnboardingTour() {
   const skip = () => {
     setShow(false);
     localStorage.setItem("vircuitcad.tour.seen", "true");
+    onClose?.();
   };
 
   if (!show) return null;

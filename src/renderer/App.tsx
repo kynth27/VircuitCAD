@@ -116,6 +116,7 @@ function App() {
   const [aboutOpen, setAboutOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [startersOpen, setStartersOpen] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [showSerial, setShowSerial] = useState(false);
   const [showBuildOutput, setShowBuildOutput] = useState(false);
 
@@ -294,7 +295,7 @@ function App() {
 
         <div className="cb-topbar-actions">
           <FileMenu
-            onShowTour={() => { /* keep no-op placeholder for now */ }}
+            onShowTour={() => setTourOpen(true)}
             onShowShortcuts={() => setShortcutsOpen(true)}
             onShowSamples={() => setStartersOpen(true)}
             onShowAbout={() => setAboutOpen(true)}
@@ -484,7 +485,7 @@ function App() {
 
       {/* Overlays */}
       <NotificationCenter />
-      <OnboardingTour />
+      <OnboardingTour forceOpen={tourOpen} onClose={() => setTourOpen(false)} />
       <LibraryManagerDialog open={librariesOpen} onClose={() => setLibrariesOpen(false)} />
       {aboutOpen && <AboutDialog open={aboutOpen} onClose={() => setAboutOpen(false)} />}
       {shortcutsOpen && <ShortcutHelp onClose={() => setShortcutsOpen(false)} />}
